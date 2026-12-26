@@ -24,6 +24,10 @@ namespace Translumo.OCR
 
         private const int MIN_LETTERS = 4;
         private const int MIN_LETTER_HEIGHT = 12;
+        // Outlines of smaller letters contain too much of their neighbours
+        private const double MIN_RELIABLE_HEIGHT = 30;
+        // Enlarging a whole screen would take long
+        private const int MAX_ENLARGED_AREA = 4_000_000;
         private const int MIN_PUNCTUATION_SIZE = 3;
         // More is noise that would take long to check
         private const int MAX_PARTS = 20000;
@@ -32,26 +36,59 @@ namespace Translumo.OCR
 
         private sealed record Part(int Label, Rect Bounds, int Area, double Outline);
 
-        /// <returns>Black letters on white or null if there is no such text. Must be disposed</returns>
-        public static Mat TryExtract(Mat gray)
+        /// <param name="Image">Black letters on white or null if there is no such text</param>
+        /// <param name="HasDetailedBackground">False for ordinary text, e.g. in a speech bubble</param>
+        public sealed record Result(Mat Image, int Letters, double Height, bool HasDetailedBackground) : IDisposable
+        {
+            public static readonly Result Empty = new(null, 0, 0, false);
+
+            public void Dispose() => Image?.Dispose();
+        }
+
+        /// <returns>Must be disposed</returns>
+        public static Result Extract(Mat gray)
+        {
+            var result = ExtractAnyColor(gray);
+            var scale = MIN_RELIABLE_HEIGHT / result.Height;
+            if (result.Image == null || result.Height >= MIN_RELIABLE_HEIGHT || gray.Width * (double)gray.Height * scale * scale > MAX_ENLARGED_AREA)
+            {
+                return result;
+            }
+
+            using var enlarged = new Mat();
+            Cv2.Resize(gray, enlarged, new Size(), scale, scale, InterpolationFlags.Cubic);
+            var enlargedResult = ExtractAnyColor(enlarged);
+            if (enlargedResult.Letters < result.Letters)
+            {
+                enlargedResult.Dispose();
+
+                return result;
+            }
+
+            result.Dispose();
+
+            return enlargedResult;
+        }
+
+        private static Result ExtractAnyColor(Mat gray)
         {
             using var inverted = new Mat();
             Cv2.BitwiseNot(gray, inverted);
-            var (dark, darkLetters) = ExtractDark(gray);
-            var (light, lightLetters) = ExtractDark(inverted);
-            if (darkLetters >= lightLetters)
+            var dark = ExtractDark(gray);
+            var light = ExtractDark(inverted);
+            if (dark.Letters >= light.Letters)
             {
-                light?.Dispose();
+                light.Dispose();
 
                 return dark;
             }
 
-            dark?.Dispose();
+            dark.Dispose();
 
             return light;
         }
 
-        private static (Mat image, int letters) ExtractDark(Mat gray)
+        private static Result ExtractDark(Mat gray)
         {
             using var binary = new Mat();
             using var labels = new Mat();
@@ -73,14 +110,14 @@ namespace Translumo.OCR
 
             if (candidates.Count > MAX_PARTS)
             {
-                return (null, 0);
+                return Result.Empty;
             }
 
             var parts = GetOutlined(gray, labels, candidates);
             var heights = parts.Where(part => part.Bounds.Height >= MIN_LETTER_HEIGHT).Select(part => part.Bounds.Height).Order().ToArray();
             if (heights.Length < MIN_LETTERS)
             {
-                return (null, 0);
+                return Result.Empty;
             }
 
             double height = heights[heights.Length / 2];
@@ -89,10 +126,9 @@ namespace Translumo.OCR
             AddDotsInRow(punctuation, parts, height);
             var text = letters.Concat(punctuation).ToArray();
             var textArea = text.Sum(part => part.Area);
-            if (letters.Length < MIN_LETTERS || Cv2.CountNonZero(binary) - textArea < textArea * MIN_BACKGROUND_TO_LETTERS)
+            if (letters.Length < MIN_LETTERS)
             {
-                // The amount is still needed, otherwise gaps between these letters can be taken for light letters
-                return (null, letters.Length);
+                return Result.Empty;
             }
 
             var result = new Mat(gray.Size(), MatType.CV_8UC1, Scalar.White);
@@ -102,7 +138,7 @@ namespace Translumo.OCR
                 gray[part.Bounds].CopyTo(result[part.Bounds], mask);
             }
 
-            return (result, letters.Length);
+            return new Result(result, letters.Length, height, Cv2.CountNonZero(binary) - textArea >= textArea * MIN_BACKGROUND_TO_LETTERS);
         }
 
         private static Part[] GetOutlined(Mat gray, Mat labels, List<Part> candidates)

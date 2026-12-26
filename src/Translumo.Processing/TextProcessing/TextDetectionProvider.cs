@@ -51,8 +51,7 @@ namespace Translumo.Processing.TextProcessing
 
                 if (onlyCapitals)
                 {
-                    // The model hardly notices a single wrong word in a long text
-                    scorePrediction *= Math.Max(0, 1 - MISREAD_PENALTY * GetMisreadRatio(resultText));
+                    scorePrediction *= GetCapitalsScoreRatio(resultText);
                 }
 
                 return new TextDetectionResult(ocrEngine, _languageDescriptor)
@@ -72,6 +71,11 @@ namespace Translumo.Processing.TextProcessing
         {
             return Factory.StartNew(() => GetText(ocrEngine, img, keepFormatting));
         }
+
+        /// <summary>
+        /// The model hardly notices a single wrong word in a long text, so its score has to be reduced
+        /// </summary>
+        public static float GetCapitalsScoreRatio(string text) => Math.Max(0, 1 - MISREAD_PENALTY * GetMisreadRatio(text));
 
         /// <summary>
         /// Small letters and digits inside words are recognition mistakes if the text has only capitals

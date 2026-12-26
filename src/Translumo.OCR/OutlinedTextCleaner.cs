@@ -29,9 +29,22 @@ namespace Translumo.OCR
         {
             using var gray = Cv2.ImDecode(image, ImreadModes.Grayscale);
             // The extractor removes the background better, but needs thicker outlines
-            using var text = OutlinedLettersExtractor.TryExtract(gray) ?? TryCleanNested(gray);
+            using var letters = OutlinedLettersExtractor.Extract(gray);
+            if (letters.HasDetailedBackground)
+            {
+                return TextStraightener.Straighten(letters.Image);
+            }
 
-            return text == null ? null : TextStraightener.Straighten(text);
+            using var text = TryCleanNested(gray);
+            if (text != null)
+            {
+                return TextStraightener.Straighten(text);
+            }
+
+            // Engines read ordinary text well, except for capitals of handwritten fonts, which are taken for small letters
+            var ordinaryText = letters.Image == null ? null : TextStraightener.Straighten(letters.Image);
+
+            return ordinaryText?.IsOnlyCapitals == true ? ordinaryText : null;
         }
 
         private static Mat TryCleanNested(Mat gray)

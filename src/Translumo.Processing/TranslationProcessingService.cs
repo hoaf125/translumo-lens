@@ -377,8 +377,14 @@ namespace Translumo.Processing
                 var results = WaitDetectionResults(detectionTasks.Concat(cleanedTasks).ToArray());
                 var cleanedResults = cleanedTasks.Where(task => task.IsCompletedSuccessfully).Select(task => task.Result).ToArray();
                 RaiseScoreOfCompleteResults(cleanedResults);
+                if (!cleanedText.IsOnlyCapitals)
+                {
+                    return GetMostCompleteResult(results).Text;
+                }
 
-                return GetMostCompleteResult(results).Text;
+                ReduceScoreOfMisreadCapitals(results.Except(cleanedResults), cleanedResults);
+
+                return CapitalTextCorrector.ReplaceMisreadDigits(GetMostCompleteResult(results).Text, results.Select(result => result.Text).ToArray());
             }
         }
 
@@ -495,6 +501,20 @@ namespace Translumo.Processing
                         complete.ValidityScore = partial.ValidityScore + 0.01f;
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// Original images can contain also other text, which was not cleaned and can have small letters
+        /// </summary>
+        private static void ReduceScoreOfMisreadCapitals(IEnumerable<TextDetectionResult> originalResults, TextDetectionResult[] cleanedResults)
+        {
+            const double MAX_LENGTH_RATIO = 1.25;
+
+            var cleanedLength = cleanedResults.Select(result => result.Text.Count(char.IsLetterOrDigit)).DefaultIfEmpty().Max();
+            foreach (var result in originalResults.Where(result => result.Text.Count(char.IsLetterOrDigit) <= cleanedLength * MAX_LENGTH_RATIO))
+            {
+                result.ValidityScore *= TextDetectionProvider.GetCapitalsScoreRatio(result.Text);
             }
         }
 
