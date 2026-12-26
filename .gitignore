@@ -6,6 +6,7 @@
 # large artifacts
 ext_components/
 components.zip
+components.zip.part
 
 # local tidy runnable copy (see run/ folder)
 run/

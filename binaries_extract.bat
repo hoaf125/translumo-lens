@@ -1,55 +1,55 @@
 @echo off
-setlocal EnableDelayedExpansion
+:: Prebuild step: puts the Python runtime and OCR/scoring models into the build output directory (first argument).
+setlocal
 
-:: Paths
-set "componentsPath=%~dp0ext_components"
+set "componentsVersion=v.1.0.0"
+set "downloadUrl=https://github.com/ramjke/Translumo/releases/download/v.0.8.5/_components_%componentsVersion%.zip"
 set "zipFile=%~dp0components.zip"
-set "downloadUrl=https://github.com/ramjke/Translumo/releases/download/v.0.8.5/_components_v.1.0.0.zip"
+set "targetPath=%~1"
+:: Written only after a complete extraction, so an interrupted one is repeated on the next build
+set "marker=%targetPath%components_%componentsVersion%.installed"
+:: Both tools ship with Windows; full paths avoid picking up incompatible ones (e.g. GNU tar) from PATH
+set "curl=%SystemRoot%\System32\curl.exe"
+set "tar=%SystemRoot%\System32\tar.exe"
 
-set "targetPaths[0]=%~1python\"
-set "targetPaths[1]=%~1models\easyocr\"
-set "targetPaths[2]=%~1models\prediction\"
+if "%targetPath%"=="" (
+    echo binaries_extract.bat: target directory is not specified
+    exit /b 1
+)
 
-set "inputBinariesPaths[0]=%componentsPath%\python"
-set "inputBinariesPaths[1]=%componentsPath%\models\easyocr"
-set "inputBinariesPaths[2]=%componentsPath%\models\prediction"
-
-echo Prebuild: Starting binaries downloading and extraction (binaries_extract.bat)...
-
-:: Check if target folders already exist
-set "allFoldersExist=1"
-for %%i in (0,1,2) do if NOT exist "!targetPaths[%%i]!" set "allFoldersExist=0"
-
-if "!allFoldersExist!"=="1" (
-    echo Folders exist in the target location. Extraction and copy skipped.
+if exist "%marker%" (
+    echo Prebuild: Python and models are already installed, skipped.
     exit /b 0
 )
 
-:: Ensure components folder exists
-if NOT exist "%componentsPath%" (
-    mkdir "%componentsPath%"
+if not exist "%targetPath%" mkdir "%targetPath%"
+
+if exist "%zipFile%" (
+    call :Extract && exit /b 0
+    echo Prebuild: components.zip is corrupted, downloading it again...
+    del "%zipFile%"
 )
 
-:TryExtract
-echo Attempting to extract components.zip...
-powershell -Command "try { Expand-Archive -Path '%zipFile%' -DestinationPath '%componentsPath%' -Force; Write-Output 'Extraction successful' } catch { exit 1 }"
+call :Download || exit /b 1
+call :Extract && exit /b 0
+echo Prebuild: error: failed to extract components.zip
+exit /b 1
 
+:Download
+echo Prebuild: Downloading Python and models, about 400 MB...
+"%curl%" -fL --retry 3 --connect-timeout 30 --speed-limit 1024 --speed-time 60 -sS -o "%zipFile%.part" "%downloadUrl%"
 if errorlevel 1 (
-    echo Zip missing or corrupted. Downloading components.zip...
-    if exist "%zipFile%" del "%zipFile%"
-    powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; try { Invoke-WebRequest '%downloadUrl%' -OutFile '%zipFile%'; Write-Output 'Download successful' } catch { Write-Output $_.Exception.Message; exit 1 }"
-    goto TryExtract
+    echo Prebuild: error: failed to download %downloadUrl%
+    if exist "%zipFile%.part" del "%zipFile%.part"
+    exit /b 1
 )
+move /y "%zipFile%.part" "%zipFile%" >nul
+exit /b %errorlevel%
 
-echo Copy binary/model folders to target locations...
-
-for %%i in (0,1,2) do (
-    if NOT exist "!targetPaths[%%i]!" (
-        echo Path not found: !targetPaths[%%i]!
-        mkdir "!targetPaths[%%i]!" 2>nul
-        xcopy /s /y /i "!inputBinariesPaths[%%i]!" "!targetPaths[%%i]!"
-    )
-)
-
-echo Binaries downloading and extraction finished.
+:Extract
+echo Prebuild: Extracting Python and models...
+:: The dot is needed because a trailing backslash would escape the closing quote
+"%tar%" -xf "%zipFile%" -C "%targetPath%." --exclude "models/tessdata"
+if errorlevel 1 exit /b 1
+echo done>"%marker%"
 exit /b 0
