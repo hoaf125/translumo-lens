@@ -24,7 +24,7 @@ namespace Translumo
     public partial class ImageEditorWindow : Window
     {
         private const double MAX_WORK_AREA_RATIO = 0.95;
-        private const int COPY_RESULT_DELAY_MS = 1500;
+        private const int COPY_ERROR_DELAY_MS = 1500;
 
         private static readonly Color[] ColorSamples =
         {
@@ -149,7 +149,9 @@ namespace Translumo
             {
                 await Canvas.Render().CopyToClipboardAsync();
                 Canvas.MarkAsKept();
-                CopyIcon.Kind = PackIconKind.Check;
+                Close();
+
+                return;
             }
             catch (ExternalException)
             {
@@ -157,7 +159,7 @@ namespace Translumo
                 CopyIcon.Kind = PackIconKind.AlertCircleOutline;
             }
 
-            await Task.Delay(COPY_RESULT_DELAY_MS);
+            await Task.Delay(COPY_ERROR_DELAY_MS);
             CopyIcon.Kind = PackIconKind.ContentCopy;
         }
 
