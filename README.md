@@ -1,143 +1,187 @@
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Github All Releases](https://img.shields.io/github/downloads/ramjke/Translumo/total.svg)]()
-
 <p align="center">
-  <img width="670" src="https://github.com/ramjke/Translumo/assets/29047281/8985049f-ea1c-428e-94be-042ece66cb54">
+  <img width="96" alt="" src="src/Translumo/Resources/Icons/logo.png">
 </p>
-  <h2 align="center" style="border: 0">Advanced Real-Time Screen Translator</h2>
-
+<h1 align="center">Translumo Lens</h1>
+<p align="center">Translate any text on your Windows screen with a hotkey: games, video subtitles, comics and images.</p>
 <p align="center"><strong>English</strong> | <a href="docs/README-RU.md"><strong>Русский</strong></a></p>
 
-## Sibling Project
-This project has a sibling called **[Lookupper](https://lookupper.com/screen-translator/)** — a screen dictionary for language learning. It is similar to Translumo but built for a different purpose. Lookupper is built to help you *learn* a language, not just depend on a translator forever.
+Translumo Lens is a fork of [Translumo](https://github.com/ramjke/Translumo) by Aleksei Vekhov, Danil Iushkov and the Translumo community. The app itself is still called Translumo.
 
-Lookupper is commercial project with a free version. If you find it useful and decide to grab the Pro version, you'll also be supporting the development of both Lookupper and Translumo.
+## Features
 
-## Download Translumo
+- **Translate the whole screen or a region.** Press a shortcut and the translation appears over the original text. One click closes it.
+- **Fix and translate again.** Keep the original text next to the translation, correct wrongly recognized words and translate again without a new capture.
+- **Your choice of translator.** Google Translate works without setup. DeepL, Yandex Translate and local AI models are supported too.
+- **Better recognition of comics and subtitles.** Outlined and handwritten-style letters are cleaned up before recognition. If both recognition engines are on, the better result is used.
+- **Copy a region as an image.** Add arrows, lines, shapes and freehand drawings or blur parts of it, then copy or save it.
+- **Made for games.** Works over borderless and windowed games, with keyboard or gamepad shortcuts.
+- **Reads translations aloud** with Windows voices, if you turn it on.
 
-**Direct download link to the latest version:**  
-[Translumo_1.1.0.zip](https://github.com/ramjke/Translumo/releases/download/v.1.1.0/Translumo_1.1.0.zip)   
-After downloading, unzip the archive and run `Translumo.exe`.
+### What is different from Translumo
 
-Version 1.1.0 moves DeepL and Yandex onto their official APIs, so both now need an API key. Google Translate still works with no setup. The full list of changes is on the [Releases page](https://github.com/ramjke/Translumo/releases).
+| | Translumo Lens |
+|---|---|
+| Translation | On request, shown over the captured text, instead of continuously in a separate window |
+| Translators | Adds local AI models with an OpenAI-compatible API |
+| Text recognition | Adds cleanup of outlined text and handwritten capitals |
+| Region result | Can stay open with the editable original text |
+| Screenshots | Adds copying a region as an image, with a small editor |
 
-## Main Features
+## Requirements
 
-- **High text recognition precision**  
-  Translumo allows combining multiple OCR engines simultaneously. It uses a machine learning model to score each OCR result and selects the best one.  
+- Windows 11, or Windows 10 version 2004 (build 19041) or later, 64-bit
+- An internet connection, unless you use a local AI model
 
-  <p align="center">
-    <img width="740" src="https://github.com/ramjke/Translumo/assets/29047281/649e5fab-a5de-4c54-a3d8-f7ea95b8f218">
-  </p>
+EasyOCR is optional and also needs:
 
-- **Game oriented**  
-  Designed for real-time translation in PC games, but works anywhere on the screen with any application.
+- An NVIDIA graphics card that supports CUDA 11.8
+- 8 GB of RAM
+- About 5 GB of free disk space
 
-- **Low latency**  
-  Several optimizations reduce system impact and minimize latency between text appearance and translation.
+## Install
 
-- **Integrated modern OCR engines**: Windows OCR (recommended), EasyOCR
+There is no ready-made download of this version yet, so build it from source. The [releases of the original project](https://github.com/ramjke/Translumo/releases) don't include the changes listed above.
 
-- **Available translators**: Google Translate (works out of the box), DeepL (needs a free API key), Yandex Translate (needs a Yandex Cloud API key), or your own local AI model.
+1. Install [Git](https://git-scm.com/downloads) and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+2. Download the source code. The path to the folder must contain only English letters:
 
-- **Supported recognition languages**: English, Russian, Japanese, Chinese (Simplified), Korean.
-
-- **Supported translation languages**: English, Russian, Japanese, Chinese (Simplified), Korean, French, Spanish, German, Portuguese, Italian, Vietnamese, Thai, Turkish, Arabic, Greek, Brazilian Portuguese, Polish, Belarusian, Persian, Indonesian, Bulgarian, Czech, Danish, Estonian, Finnish, Hungarian, Lithuanian, Latvian, Dutch, Romanian, Slovak, Slovenian, Swedish, Ukrainian.
-
-## System Requirements
-
-### Minimal requirements to use Windows OCR
-- Windows 10 version 2004 (build 19041) or later, or Windows 11
-- DirectX 11 compatible GPU
-- 2 GB RAM
-
-### Minimal requirements to use EasyOCR
-- NVIDIA GPU with CUDA SDK 11.8 support (GTX 750, 8xxM, 9xx series or newer)
-- 8 GB RAM
-- At least 5 GB of free storage space
-
-## How to Use
-
-![Preview](https://github.com/ramjke/Translumo/blob/7f4a73ffba0e5a0090ea0bfc3d72acb99832a0f4/docs/preview-EN.gif)
-
-1. Start Translumo. The settings window opens; after you close it, the app keeps running in the system tray
-2. Select languages: the one to translate from and the one to translate to
-3. Press **Ctrl+Alt+T** to translate the whole screen, or **Ctrl+Q** to select a region and translate only it
-4. Click anywhere (or press **Esc**) to close the translation
-
-To see the original text next to the translation of a region, turn on **Keep region result, show original text** in the settings (off by default). The result then stays open until you close it, can be moved, and both texts can be selected and copied. If some words were recognized wrong, correct the original text and press **Enter** (**Shift+Enter** adds a line) or the button above it to translate it again. Translating something else replaces it.
-
-To copy a region to the clipboard as an image without translating it, press **Ctrl+Alt+C** and select the region. The image is copied at once and opens in an editor, where you can add arrows, lines, shapes and freehand drawings or blur parts of it. Press **Ctrl+C** (or the copy button) to copy the edited image instead and close the editor, or **Ctrl+S** to save it as a file; **Esc** closes it without copying.
-
-**Alt+G** opens the settings again. All shortcuts can be changed there. Text recognition engines, text size, speech and interface language are under **More settings**.
-
-### Which OCR Engine to Use
-
-**WindowsOCR** is fast, and for most text it is all you need.
-
-EasyOCR is worth turning on when the text uses an unusual font or sits on a busy background — it copes with that noticeably better. In exchange it is slower and needs an Nvidia GPU. It also reads outlined comic lettering (for example, black letters with a white outline on a black background) much better: Translumo cleans up such text before recognition.
-
-### Select a Minimal Region
-A smaller region decreases the chance of picking up random letters from the background. Larger frames take longer to process.
-
-### Use a Local AI Model
-Translumo can translate with any server that has an OpenAI-compatible API, such as Ollama, LM Studio or llama.cpp. Select **Translation engine -> Local AI model** and fill in:
-
-- **Server address**: the base address of the API, for example `http://127.0.0.1:11434/v1` for Ollama
-- **Model**: the model name as the server knows it
-- **API key**: only if your server requires one
-
-**Test connection** checks these values. With **Use Google as a backup** turned on, the text is sent to Google Translate whenever the local model fails; turn it off to keep all text on your computer.
-
-### Set Up the DeepL API Key
-DeepL works through its official API, so it needs a key. Create one for free at [deepl.com/pro-api](https://www.deepl.com/pro-api) — the free plan covers 500,000 characters per month — then paste it into **DeepL API key** in the settings. The field only appears when DeepL is selected as the translator. Both free and paid keys work; Translumo picks the right endpoint automatically.
-
-### Set Up the Yandex API Key
-Yandex Translate also works through its official API. Create an API key in the [Yandex Cloud console](https://yandex.cloud/en/docs/iam/operations/api-key/create) for a service account with the `ai.translate.user` role, then paste it into **Yandex API key** in the settings. The field only appears when Yandex is selected as the translator.
-
-### Use Borderless or Windowed Modes in Games (Not Fullscreen)
-These modes are required to show the translation over the game. If your game does not support them, use tools like [Borderless Gaming](https://github.com/Codeusa/Borderless-Gaming).
-
-## FAQ
-
-**Q: I get "Failed to capture screen" or nothing happens after translation starts**  
-A: Ensure the target window is active. Restart Translumo or reopen the target window if needed.
-
-**Q: EasyOCR package download failed**  
-A: Try reinstalling while connected to a VPN.
-
-**Q: DeepL does not translate**  
-A: Check **DeepL API key** in the settings. "The API key was rejected" means the key is wrong or expired; "translation quota exceeded" means the monthly character limit for that key is used up.
-
-**Q: Yandex does not translate**  
-A: Check **Yandex API key** in the settings. "The API key was rejected" means the key is wrong; "no access to the translate service" means the service account is missing the `ai.translate.user` role.
-
-**Q: Hotkeys don't work**  
-A: Another application may already use the same shortcut; the settings show a warning next to it. Choose another one there.
-
-## Build
-
-*Visual Studio 2022 and .NET 8 SDK are required.*
-
-1. Clone the repository (the **master** branch always corresponds to the latest release):
-
-    ```bash
-    git clone https://github.com/ramjke/Translumo.git
+    ```powershell
+    git clone https://github.com/hoaf125/translumo-lens.git
     ```
 
-> Note: During the build, **binaries_extract.bat** will automatically download and extract models and Python binaries (~400 MB) to the target output directory.
+3. Open the `translumo-lens` folder and run `mytranslumo.bat`.
+
+The first start builds the app and downloads about 400 MB of recognition files. Later starts are immediate. After updating or changing the code, close Translumo and rebuild it:
+
+```powershell
+.\mytranslumo.bat build
+```
+
+## Use
+
+1. Start Translumo and select the languages to translate from and to.
+2. Close the settings. The app keeps running in the system tray.
+3. Press a shortcut:
+
+| Shortcut | Action |
+|---|---|
+| **Ctrl+Q** | Select a region and translate it |
+| **Ctrl+Alt+T** | Translate the whole screen the mouse is on |
+| **Ctrl+Alt+C** | Select a region, copy it as an image and edit it |
+| **Alt+G** | Open the settings |
+
+Click anywhere or press **Esc** to close a translation. All shortcuts can be changed in the settings.
+
+> [!TIP]
+> Select as little around the text as possible. Recognition is faster and picks up fewer random letters from the background.
+
+### Keep the original text
+
+Turn on **Keep region result, show original text** in the settings. The result of a region then stays open until you close it or translate something else. You can move it and copy both texts.
+
+If a word was recognized wrong, correct the original text and press **Enter** to translate it again. **Shift+Enter** adds a line.
+
+### Edit a copied region
+
+The region is on the clipboard as soon as you select it, so you can close the editor if you don't need to change anything.
+
+| Shortcut | Action |
+|---|---|
+| **Ctrl+C** | Copy the edited image and close the editor |
+| **Ctrl+S** | Save it as a PNG file |
+| **Ctrl+Z** / **Ctrl+Y** | Undo / redo |
+| **Esc** | Close without copying; asks first if there are changes |
+
+## Languages
+
+- **Recognized on the screen:** English, Russian, Japanese, Chinese (Simplified), Korean.
+- **Translated to:** all of the above, and Arabic, Belarusian, Bulgarian, Czech, Danish, Dutch, Estonian, Finnish, French, German, Greek, Hungarian, Indonesian, Italian, Latvian, Lithuanian, Persian, Polish, Portuguese, Portuguese (BR), Romanian, Slovak, Slovenian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese.
+- **Interface:** English, Russian, Chinese (Simplified).
+
+## Choose a text recognition engine
+
+Both engines are under **More settings** and can be used together.
+
+| | Windows OCR | EasyOCR |
+|---|---|---|
+| Best for | Most text | Unusual fonts, busy backgrounds, comics |
+| Speed | Fast | Slower |
+| Needs | Nothing extra; Windows may ask to install a language | An NVIDIA graphics card and a download of about 5 GB |
+
+To install EasyOCR, turn it on in the settings and confirm the download. It can take from a few minutes to an hour.
+
+## Choose a translator
+
+Select it under **Translation engine** in the settings.
+
+| Translator | What it needs |
+|---|---|
+| Google Translate | Nothing |
+| DeepL | An API key |
+| Yandex Translate | A Yandex Cloud API key |
+| Local AI model | A server on your computer or network |
+
+### Local AI model
+
+Any server with an OpenAI-compatible API works, for example Ollama, LM Studio or llama.cpp.
+
+- **Server address:** for example `http://127.0.0.1:11434/v1` for Ollama
+- **Model:** the model name as the server knows it
+- **API key:** only if the server requires one
+
+Press **Test connection** to check them.
+
+> [!IMPORTANT]
+> **Use Google as a backup** is on by default and sends the text to Google Translate when the local model fails. Turn it off to keep all text on your own server.
+
+### DeepL
+
+Create an API key at [deepl.com/pro-api](https://www.deepl.com/pro-api) and paste it into **DeepL API key**. Both free and paid keys work.
+
+### Yandex Translate
+
+[Create an API key](https://yandex.cloud/en/docs/iam/operations/api-key/create) for a service account with the `ai.translate.user` role and paste it into **Yandex API key**.
+
+## Troubleshooting
+
+**The translation doesn't appear over a game.** Switch the game to borderless or windowed mode. If it has no such mode, try [Borderless Gaming](https://github.com/Codeusa/Borderless-Gaming).
+
+**A shortcut does nothing.** Another app may already use it. The settings show a warning next to such shortcuts; choose another one there.
+
+**The text is recognized wrong.** Select a smaller region and check the language to translate from. For comics and unusual fonts, turn on EasyOCR.
+
+**DeepL or Yandex doesn't translate.** The message tells the reason:
+
+| Message | Meaning |
+|---|---|
+| The API key was rejected | The key is wrong or has expired |
+| Translation quota exceeded | The DeepL key has reached its character limit |
+| No access to the translate service | The Yandex service account doesn't have the `ai.translate.user` role |
+
+**EasyOCR can't be installed.** Check the internet connection and free disk space, then turn it on again. In some countries the download works only through a VPN.
+
+**The app doesn't start.** Move it to a folder whose path contains only English letters, for example `C:\translumo-lens`.
+
+If nothing helps, look at the files in the `Logs` folder next to `Translumo.exe` and [open an issue](https://github.com/hoaf125/translumo-lens/issues).
+
+## Development
+
+Check that the code compiles without the 400 MB download:
+
+```powershell
+dotnet build Translumo.sln -p:SkipBinariesExtract=true
+```
+
+An app built this way starts, but can't translate. [CLAUDE.md](CLAUDE.md) describes the structure of the code.
 
 ## Credits
 
-- [Material Design In XAML Toolkit](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit)  
-- [OpenCvSharp](https://github.com/shimat/opencvsharp)  
-- [Python.NET](https://github.com/pythonnet/pythonnet)  
-- [EasyOCR](https://github.com/JaidedAI/EasyOCR)  
-- [Silero TTS](https://github.com/snakers4/silero-models)  
+- [Translumo](https://github.com/ramjke/Translumo), the project this one is based on
+- [EasyOCR](https://github.com/JaidedAI/EasyOCR)
+- [Material Design In XAML Toolkit](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit)
+- [OpenCvSharp](https://github.com/shimat/opencvsharp)
+- [Python.NET](https://github.com/pythonnet/pythonnet)
 
-## Alternative Solutions
+## License
 
-- [Lookupper](https://lookupper.com) — on-screen dictionary and translator for language learning.
-- [ScreTran](https://github.com/PavlikBender/ScreTran) — simple screen translator.
-- [ScreenTranslator](https://github.com/OneMoreGres/ScreenTranslator) - screen capture, OCR and translation tool.
-
+[Apache License 2.0](LICENSE), the same as the original project.
