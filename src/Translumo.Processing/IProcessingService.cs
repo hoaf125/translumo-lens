@@ -20,6 +20,11 @@ namespace Translumo.Processing
         Task<OnceTranslationResult> TranslateOnceAsync(RectangleF captureArea, bool keepLineBreaks, Action onCaptured, Action<string> onRecognized,
             CancellationToken cancellationToken);
 
+        /// <summary>
+        /// Translates the text without capturing anything
+        /// </summary>
+        Task<string> TranslateOnceAsync(string text, CancellationToken cancellationToken);
+
         void StopProcessing();
     }
 }

@@ -28,6 +28,7 @@
     <system:String x:Key="Str.Popup.Original">原文</system:String>
     <system:String x:Key="Str.Popup.Translation">译文</system:String>
     <system:String x:Key="Str.Popup.CopyOriginal">复制原文</system:String>
+    <system:String x:Key="Str.Popup.TranslateAgain">重新翻译 (Enter)</system:String>
     <system:String x:Key="Str.Popup.CopyTranslation">复制译文</system:String>
     <system:String x:Key="Str.Popup.Close">关闭</system:String>
     <system:String x:Key="Str.Settings.TranslateScreen">翻译屏幕</system:String>

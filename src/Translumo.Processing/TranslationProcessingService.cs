@@ -117,13 +117,18 @@ namespace Translumo.Processing
 
             onRecognized?.Invoke(text);
 
+            return new OnceTranslationResult(text, await TranslateOnceAsync(text, cancellationToken).ConfigureAwait(false));
+        }
+
+        public async Task<string> TranslateOnceAsync(string text, CancellationToken cancellationToken)
+        {
             var translation = await _translator.TranslateTextAsync(text).WaitAsync(cancellationToken).ConfigureAwait(false);
             lock (_ttsLock)
             {
                 _ttsEngine.SpeechText(translation);
             }
 
-            return new OnceTranslationResult(text, translation);
+            return translation;
         }
 
         public void StopProcessing()

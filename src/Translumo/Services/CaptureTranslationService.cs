@@ -157,7 +157,7 @@ namespace Translumo.Services
                 if (window == null)
                 {
                     Window created = !isWholeScreen && _windowConfiguration.KeepRegionResult
-                        ? _resultWindow = new RegionResultWindow(area, _windowConfiguration.FontSize)
+                        ? _resultWindow = CreateResultWindow(area, cancellation.Token)
                         : _popup = new TranslationPopupWindow(area, isWholeScreen, _windowConfiguration.FontSize);
                     created.Closed += (_, _) => cancellation.Cancel();
                     created.Show();
@@ -202,6 +202,37 @@ namespace Translumo.Services
                 if (!cancellation.IsCancellationRequested)
                 {
                     GetWindow().ShowError(GetErrorMessage(ex));
+                }
+            }
+        }
+
+        /// <param name="cancellationToken">Cancelled when the window is closed</param>
+        private RegionResultWindow CreateResultWindow(Rectangle area, CancellationToken cancellationToken)
+        {
+            var window = new RegionResultWindow(area, _windowConfiguration.FontSize);
+            window.TranslationRequested += text => _ = TranslateAgainAsync(window, text, cancellationToken);
+
+            return window;
+        }
+
+        private async Task TranslateAgainAsync(RegionResultWindow window, string text, CancellationToken cancellationToken)
+        {
+            window.ShowProgress();
+            try
+            {
+                var translation = await _processingService.TranslateOnceAsync(text, cancellationToken);
+                window.ShowTranslation(translation);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Closed by user
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to translate edited text");
+                if (!cancellationToken.IsCancellationRequested)
+                {
+                    window.ShowError(GetErrorMessage(ex));
                 }
             }
         }

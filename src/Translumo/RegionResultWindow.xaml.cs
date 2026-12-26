@@ -27,6 +27,12 @@ namespace Translumo
         private Rect _workArea = Rect.Empty;
         private Rect _targetArea;
         private bool _isMovedByUser;
+        private bool _isTranslating = true;
+
+        /// <summary>
+        /// The user asks to translate the edited original text
+        /// </summary>
+        public event Action<string> TranslationRequested;
 
         /// <param name="capturedArea">Captured area in device pixels</param>
         public RegionResultWindow(Rectangle capturedArea, double fontSize)
@@ -47,8 +53,17 @@ namespace Translumo
             OriginalHeader.Visibility = OriginalPanel.Visibility = Visibility.Visible;
         }
 
+        public void ShowProgress()
+        {
+            _isTranslating = true;
+            UpdateTranslateAgainButton();
+            TranslationHeader.Visibility = TranslationText.Visibility = Visibility.Collapsed;
+            ProgressPanel.Visibility = Visibility.Visible;
+        }
+
         public void ShowTranslation(string text)
         {
+            TranslationText.SetResourceReference(ForegroundProperty, "Ui.TextBrush");
             TranslationHeader.Visibility = Visibility.Visible;
             ShowText(text);
         }
@@ -64,6 +79,21 @@ namespace Translumo
             TranslationText.Text = text;
             ProgressPanel.Visibility = Visibility.Collapsed;
             TranslationText.Visibility = Visibility.Visible;
+            _isTranslating = false;
+            UpdateTranslateAgainButton();
+        }
+
+        private void UpdateTranslateAgainButton()
+        {
+            TranslateAgainButton.IsEnabled = !_isTranslating && !string.IsNullOrWhiteSpace(OriginalText.Text);
+        }
+
+        private void RequestTranslation()
+        {
+            if (TranslateAgainButton.IsEnabled)
+            {
+                TranslationRequested?.Invoke(OriginalText.Text.Trim());
+            }
         }
 
         private void Window_OnSourceInitialized(object sender, EventArgs e)
@@ -123,6 +153,20 @@ namespace Translumo
                 Close();
             }
         }
+
+        private void OriginalText_OnTextChanged(object sender, TextChangedEventArgs e) => UpdateTranslateAgainButton();
+
+        private void OriginalText_OnPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            // Shift+Enter adds a line
+            if (e.Key == Key.Enter && Keyboard.Modifiers != ModifierKeys.Shift)
+            {
+                RequestTranslation();
+                e.Handled = true;
+            }
+        }
+
+        private void TranslateAgain_OnClick(object sender, RoutedEventArgs e) => RequestTranslation();
 
         private void Close_OnClick(object sender, RoutedEventArgs e) => Close();
 
