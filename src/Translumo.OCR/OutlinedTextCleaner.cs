@@ -28,7 +28,8 @@ namespace Translumo.OCR
         public static CleanedText TryClean(byte[] image)
         {
             using var gray = Cv2.ImDecode(image, ImreadModes.Grayscale);
-            using var text = TryCleanNested(gray) ?? OutlinedLettersExtractor.TryExtract(gray);
+            // The extractor removes the background better, but needs thicker outlines
+            using var text = OutlinedLettersExtractor.TryExtract(gray) ?? TryCleanNested(gray);
 
             return text == null ? null : TextStraightener.Straighten(text);
         }

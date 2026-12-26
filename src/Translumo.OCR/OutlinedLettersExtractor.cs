@@ -85,7 +85,8 @@ namespace Translumo.OCR
 
             double height = heights[heights.Length / 2];
             var letters = parts.Where(part => part.Bounds.Height >= height * 0.75 && part.Bounds.Height <= height * 1.9).ToArray();
-            var punctuation = parts.Where(part => IsPunctuation(part, letters, height));
+            var punctuation = parts.Where(part => IsPunctuation(part, letters, height)).ToList();
+            AddDotsInRow(punctuation, parts, height);
             var text = letters.Concat(punctuation).ToArray();
             var textArea = text.Sum(part => part.Area);
             if (letters.Length < MIN_LETTERS || Cv2.CountNonZero(binary) - textArea < textArea * MIN_BACKGROUND_TO_LETTERS)
@@ -168,6 +169,30 @@ namespace Translumo.OCR
                 .Select(part => paired.Contains(part.Label) ? part with { Outline = GetOutlineRatio(part, pairs) } : part)
                 .Where(part => part.Outline >= MIN_LETTER_OUTLINE)
                 .ToArray();
+        }
+
+        /// <summary>
+        /// Only one dot of an ellipsis is close to a letter
+        /// </summary>
+        private static void AddDotsInRow(List<Part> punctuation, Part[] parts, double height)
+        {
+            bool IsDot(Part part) => part.Outline >= MIN_PUNCTUATION_OUTLINE && part.Area >= height * height * 0.015
+                && part.Bounds.Width <= height * 0.4 && part.Bounds.Height <= height * 0.4;
+            bool IsNextTo(Part first, Part second) => Math.Abs(first.Bounds.Bottom - second.Bounds.Bottom) <= height * 0.1
+                && Math.Max(first.Bounds.Left - second.Bounds.Right, second.Bounds.Left - first.Bounds.Right) <= height * 0.4
+                && Math.Max(first.Area, second.Area) <= Math.Min(first.Area, second.Area) * 1.7;
+
+            var dots = new Queue<Part>(punctuation.Where(IsDot));
+            var others = parts.Where(IsDot).Except(punctuation).ToList();
+            while (dots.TryDequeue(out var dot))
+            {
+                foreach (var next in others.Where(other => IsNextTo(dot, other)).ToArray())
+                {
+                    others.Remove(next);
+                    punctuation.Add(next);
+                    dots.Enqueue(next);
+                }
+            }
         }
 
         private static bool IsPunctuation(Part part, Part[] letters, double height)
