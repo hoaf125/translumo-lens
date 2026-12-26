@@ -105,7 +105,7 @@ namespace Translumo.Processing
             _chatTextMediator.SendText("Translation started", TextTypes.Info);
         }
 
-        public async Task<OnceTranslationResult> TranslateOnceAsync(RectangleF captureArea, bool? keepLineBreaks, Action onCaptured, Action<string> onRecognized,
+        public async Task<OnceTranslationResult> TranslateOnceAsync(RectangleF captureArea, bool keepLineBreaks, Action onCaptured, Action<string> onRecognized,
             CancellationToken cancellationToken)
         {
             var text = await Task.Run(() => RecognizeOnce(captureArea, keepLineBreaks, onCaptured, cancellationToken), cancellationToken).ConfigureAwait(false);
@@ -332,7 +332,7 @@ namespace Translumo.Processing
             _logger.LogTrace("Translation finished");
         }
 
-        private string RecognizeOnce(RectangleF captureArea, bool? keepLineBreaks, Action onCaptured, CancellationToken cancellationToken)
+        private string RecognizeOnce(RectangleF captureArea, bool keepLineBreaks, Action onCaptured, CancellationToken cancellationToken)
         {
             lock (_obj)
             {
@@ -352,18 +352,33 @@ namespace Translumo.Processing
                 // TODO: sometimes one of task (win tts) is not complete long time and translation is not working
                 var detectionTasks = engines.Select(engine => _textProvider.GetTextAsync(engine, screenshot, keepLineBreaks)).ToList();
                 var cleanedText = OutlinedTextCleaner.TryClean(screenshot);
-                if (cleanedText != null)
+                if (cleanedText == null)
                 {
-                    // The original is kept too, because it can be read better when the outline is thin.
-                    // The cleaned image is already black and white, there is nothing to preprocess.
-                    // An engine can't read two images at once
-                    detectionTasks.AddRange(engines
-                        .Zip(detectionTasks.ToArray())
-                        .Where(pair => pair.First is not WinOCREngineWithPreprocess)
-                        .Select(pair => pair.Second.ContinueWith(_ => _textProvider.GetText(pair.First, cleanedText.Image, keepLineBreaks, cleanedText.IsOnlyCapitals), TaskScheduler.Default)));
+                    return GetMostCompleteResult(WaitDetectionResults(detectionTasks.ToArray())).Text;
                 }
 
-                return GetMostCompleteResult(WaitDetectionResults(detectionTasks.ToArray())).Text;
+                TextDetectionResult GetCleanedText(IOCREngine engine, byte[] image) =>
+                    _textProvider.GetText(engine, image, keepLineBreaks, cleanedText.IsOnlyCapitals);
+
+                // The original is kept too, because it can be read better when the outline is thin.
+                // The cleaned image is already black and white, there is nothing to preprocess.
+                // An engine can't read two images at once
+                var cleanedTasks = new List<Task<TextDetectionResult>>();
+                foreach (var (engine, detectionTask) in engines.Zip(detectionTasks).Where(pair => pair.First is not WinOCREngineWithPreprocess))
+                {
+                    var cleanedTask = detectionTask.ContinueWith(_ => GetCleanedText(engine, cleanedText.Image), TaskScheduler.Default);
+                    cleanedTasks.Add(cleanedTask);
+                    if (engine is WindowsOCREngine)
+                    {
+                        cleanedTasks.Add(cleanedTask.ContinueWith(_ => GetCleanedText(engine, cleanedText.SmallerImage), TaskScheduler.Default));
+                    }
+                }
+
+                var results = WaitDetectionResults(detectionTasks.Concat(cleanedTasks).ToArray());
+                var cleanedResults = cleanedTasks.Where(task => task.IsCompletedSuccessfully).Select(task => task.Result).ToArray();
+                RaiseScoreOfCompleteResults(cleanedResults);
+
+                return GetMostCompleteResult(results).Text;
             }
         }
 
@@ -449,6 +464,58 @@ namespace Translumo.Processing
 
             _chatTextMediator.SendText($"Text detection is failed ({ex.SourceOCREngineType.Name}). Turn this engine off and on in the settings to check its installation", false);
             _logger.LogError(ex, $"Unexpected error during text detection ({ex.SourceOCREngineType})");
+        }
+
+        /// <summary>
+        /// Engines skip words silently. If another result has the same text with something more, it is at least as good.
+        /// It is not true for original images, where the rest is often noise
+        /// </summary>
+        private static void RaiseScoreOfCompleteResults(TextDetectionResult[] results)
+        {
+            const float MAX_SCORE_DIFFERENCE = 1f;
+            const double MIN_COMMON_TEXT = 0.9;
+            const int MIN_EXTRA_LETTERS = 2;
+
+            var items = results
+                .Select(result => (result, letters: string.Concat(result.Text.Where(char.IsLetterOrDigit)).ToUpperInvariant()))
+                .Where(item => item.letters.Length > 0)
+                .OrderBy(item => item.letters.Length)
+                .ToArray();
+            for (var i = 0; i < items.Length; i++)
+            {
+                var (partial, partialLetters) = items[i];
+                foreach (var (complete, completeLetters) in items.Skip(i + 1))
+                {
+                    if (completeLetters.Length >= partialLetters.Length + MIN_EXTRA_LETTERS
+                        && complete.ValidityScore < partial.ValidityScore
+                        && complete.ValidityScore >= partial.ValidityScore - MAX_SCORE_DIFFERENCE
+                        && GetCommonLength(partialLetters, completeLetters) >= partialLetters.Length * MIN_COMMON_TEXT)
+                    {
+                        // Slightly more, otherwise the partial one could be still chosen
+                        complete.ValidityScore = partial.ValidityScore + 0.01f;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Length of the longest common subsequence
+        /// </summary>
+        private static int GetCommonLength(string first, string second)
+        {
+            var previous = new int[second.Length + 1];
+            var current = new int[second.Length + 1];
+            foreach (var character in first)
+            {
+                for (var i = 0; i < second.Length; i++)
+                {
+                    current[i + 1] = character == second[i] ? previous[i] + 1 : Math.Max(previous[i + 1], current[i]);
+                }
+
+                (previous, current) = (current, previous);
+            }
+
+            return previous[second.Length];
         }
 
         /// <summary>

@@ -180,8 +180,8 @@ namespace Translumo.Services
             {
                 await Task.Delay(delayMs, cancellation.Token);
 
-                // Text of the whole screen consists of unrelated lines, they can't be joined
-                var result = await _processingService.TranslateOnceAsync(area, isWholeScreen ? true : null,
+                // Lines of a region are parts of the same sentences, so they are translated together. Lines of the whole screen are unrelated
+                var result = await _processingService.TranslateOnceAsync(area, isWholeScreen,
                     () => InvokeIfActual(() => GetWindow()), text => InvokeIfActual(() => GetWindow().ShowOriginal(text)), cancellation.Token);
                 if (result.HasText)
                 {

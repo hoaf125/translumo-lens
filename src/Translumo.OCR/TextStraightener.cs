@@ -15,6 +15,7 @@ namespace Translumo.OCR
         // Slightly slanted letters are read better than completely straightened ones
         private const double CORRECTION_RATIO = 0.55;
         private const int MARGIN = 20;
+        private const double SMALLER_IMAGE_SCALE = 0.7;
         private const int MIN_LETTER_HEIGHT = 12;
         private const double CAPITALS_HEIGHT_TOLERANCE = 0.15;
         private const double MIN_CAPITALS_RATIO = 0.9;
@@ -23,19 +24,39 @@ namespace Translumo.OCR
         public static CleanedText Straighten(Mat text)
         {
             using var image = new Mat();
-            Cv2.CopyMakeBorder(text, image, MARGIN, MARGIN, MARGIN, MARGIN, BorderTypes.Constant, Scalar.White);
+            // Empty space around the text affects recognition, so the result would depend on how the region is selected
+            using var textOnly = text[GetTextBounds(text)];
+            Cv2.CopyMakeBorder(textOnly, image, MARGIN, MARGIN, MARGIN, MARGIN, BorderTypes.Constant | BorderTypes.Isolated, Scalar.White);
             var isOnlyCapitals = IsOnlyCapitals(image);
 
             var slant = GetSlant(image);
             if (Math.Abs(slant) < MIN_SLANT)
             {
-                return new CleanedText(image.ToBytes(".png"), isOnlyCapitals);
+                return CreateResult(image, isOnlyCapitals);
             }
 
             using var straight = Shear(image, slant * CORRECTION_RATIO, InterpolationFlags.Cubic);
             Cv2.GaussianBlur(straight, straight, new Size(3, 3), 0);
 
-            return new CleanedText(straight.ToBytes(".png"), isOnlyCapitals);
+            return CreateResult(straight, isOnlyCapitals);
+        }
+
+        private static CleanedText CreateResult(Mat image, bool isOnlyCapitals)
+        {
+            using var smaller = new Mat();
+            Cv2.Resize(image, smaller, new Size(), SMALLER_IMAGE_SCALE, SMALLER_IMAGE_SCALE, InterpolationFlags.Area);
+
+            return new CleanedText(image.ToBytes(".png"), smaller.ToBytes(".png"), isOnlyCapitals);
+        }
+
+        private static Rect GetTextBounds(Mat image)
+        {
+            using var binary = new Mat();
+            using var points = new Mat();
+            Cv2.Threshold(image, binary, 128, 255, ThresholdTypes.BinaryInv);
+            Cv2.FindNonZero(binary, points);
+
+            return points.Empty() ? new Rect(0, 0, image.Width, image.Height) : Cv2.BoundingRect(points);
         }
 
         /// <summary>

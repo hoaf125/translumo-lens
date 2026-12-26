@@ -23,6 +23,8 @@ namespace Translumo.Processing.TextProcessing
             }
         }
 
+        private const float MISREAD_PENALTY = 3;
+
         private LanguageDescriptor _languageDescriptor;
 
         private readonly TextValidityPredictor _textValidityPredictor;
@@ -49,7 +51,8 @@ namespace Translumo.Processing.TextProcessing
 
                 if (onlyCapitals)
                 {
-                    scorePrediction *= 1 - GetSmallLettersRatio(resultText);
+                    // The model hardly notices a single wrong word in a long text
+                    scorePrediction *= Math.Max(0, 1 - MISREAD_PENALTY * GetMisreadRatio(resultText));
                 }
 
                 return new TextDetectionResult(ocrEngine, _languageDescriptor)
@@ -71,13 +74,16 @@ namespace Translumo.Processing.TextProcessing
         }
 
         /// <summary>
-        /// Small letters are recognition mistakes if the text has only capitals
+        /// Small letters and digits inside words are recognition mistakes if the text has only capitals
         /// </summary>
-        private static float GetSmallLettersRatio(string text)
+        private static float GetMisreadRatio(string text)
         {
-            var lettersCount = text.Count(char.IsLetter);
+            var words = text.Split(' ').Where(word => word.Any(char.IsLetter)).ToArray();
+            var charactersCount = words.Sum(word => word.Count(char.IsLetterOrDigit));
 
-            return lettersCount == 0 ? 0 : text.Count(char.IsLower) / (float)lettersCount;
+            return charactersCount == 0
+                ? 0
+                : words.Sum(word => word.Count(character => char.IsLower(character) || char.IsDigit(character))) / (float)charactersCount;
         }
 
         private string PreProcessTextLines(IEnumerable<string> textLines)
