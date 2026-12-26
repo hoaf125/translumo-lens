@@ -5,7 +5,6 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
 using MaterialDesignThemes.Wpf;
 using Translumo.MVVM.ViewModels;
 using Translumo.Utils;
@@ -118,14 +117,21 @@ namespace Translumo.Dialog
             return false;
         }
 
-        public IntPtr GetWindowHandle<TViewModel>()
+        public bool ActivateWindow<TViewModel>()
         {
-            if (!_openedWindows.ContainsKey(typeof(TViewModel)))
+            if (!_openedWindows.TryGetValue(typeof(TViewModel), out var window))
             {
-                return default(IntPtr);
+                return false;
             }
 
-            return new WindowInteropHelper(_openedWindows[typeof(TViewModel)]).Handle;
+            if (window.WindowState == WindowState.Minimized)
+            {
+                window.WindowState = WindowState.Normal;
+            }
+
+            window.Activate();
+
+            return true;
         }
 
         private void ViewOnClosed(object sender, EventArgs e)

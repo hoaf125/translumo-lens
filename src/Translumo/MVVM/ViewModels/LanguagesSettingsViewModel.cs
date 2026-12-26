@@ -26,11 +26,8 @@ using RelayCommand = Microsoft.Toolkit.Mvvm.Input.RelayCommand;
 
 namespace Translumo.MVVM.ViewModels
 {
-    public sealed class LanguagesSettingsViewModel : BindableBase, IAdditionalPanelController, IDisposable
+    public sealed class LanguagesSettingsViewModel : BindableBase, IDisposable
     {
-        public event EventHandler<bool> PanelStateIsChanged;
-
-
         public IList<DisplayLanguage> AvailableLanguages { get; set; }
         public IList<DisplayLanguage> AvailableTranslationLanguages { get; set; }
 
@@ -70,6 +67,8 @@ namespace Translumo.MVVM.ViewModels
 
         public bool IsYandexSelected => Model.Translator == Translators.Yandex;
 
+        public bool IsLocalLlmSelected => Model.Translator == Translators.LocalLlm;
+
         public Translators Translator
         {
             get => Model.Translator;
@@ -79,6 +78,7 @@ namespace Translumo.MVVM.ViewModels
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsDeeplSelected));
                 OnPropertyChanged(nameof(IsYandexSelected));
+                OnPropertyChanged(nameof(IsLocalLlmSelected));
             }
         }
 
@@ -353,10 +353,6 @@ namespace Translumo.MVVM.ViewModels
             availableLang.DisplayName = LocalizationManager.GetValue(key, false, OnLocalizedValueChanged, this);
         }
 
-
-        public void ClosePanel()
-        {
-        }
 
         public void Dispose()
         {

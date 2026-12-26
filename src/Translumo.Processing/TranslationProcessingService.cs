@@ -104,15 +104,22 @@ namespace Translumo.Processing
             _chatTextMediator.SendText("Translation started", TextTypes.Info);
         }
 
-        public void ProcessOnce(RectangleF captureArea)
+        public async Task<OnceTranslationResult> TranslateOnceAsync(RectangleF captureArea, bool? keepLineBreaks, Action onCaptured, CancellationToken cancellationToken)
         {
-            if (!_engines.Any())
+            var text = await Task.Run(() => RecognizeOnce(captureArea, keepLineBreaks, onCaptured, cancellationToken), cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (string.IsNullOrWhiteSpace(text))
             {
-                _chatTextMediator.SendText("No OCR engine is selected!", false);
-                return;
+                return OnceTranslationResult.NoText;
             }
 
-            Task.Factory.StartNew(() => TranslateOnceInternal(captureArea));
+            var translation = await _translator.TranslateTextAsync(text).WaitAsync(cancellationToken).ConfigureAwait(false);
+            lock (_ttsLock)
+            {
+                _ttsEngine.SpeechText(translation);
+            }
+
+            return new OnceTranslationResult(text, translation);
         }
 
         public void StopProcessing()
@@ -321,53 +328,27 @@ namespace Translumo.Processing
             _logger.LogTrace("Translation finished");
         }
 
-        private void TranslateOnceInternal(RectangleF captureArea)
+        private string RecognizeOnce(RectangleF captureArea, bool? keepLineBreaks, Action onCaptured, CancellationToken cancellationToken)
         {
-            const int TRANSLATION_TIMEOUT_MS = 10000;
-
-            if (_onceTimeCapturer == null)
+            lock (_obj)
             {
-                _onceTimeCapturer = _capturerFactory.CreateCapturer(true);
-                if (_onceTimeCapturer == null)
+                var engines = _engines;
+                if (engines.Length == 0)
                 {
-                    _chatTextMediator.SendText("Failed to initialize capturer. Please check logs for details", false);
-
-                    return;
-                }
-            }
-
-            try
-            {
-                Task translationTask;
-                lock (_obj)
-                {
-                    byte[] screenshot = _onceTimeCapturer.CaptureScreen(captureArea);
-                    var taskResults = _engines.Select(engine => _textProvider.GetTextAsync(engine, screenshot)).ToArray();
-                    if (taskResults.Length == 0)
-                    {
-                        return;
-                    }
-
-                    // TODO: sometimes one of task (win tts) is not complete long time and translation is not working
-                    TextDetectionResult bestDetected = GetBestDetectionResult(WaitDetectionResults(taskResults), 3);
-                    translationTask = TranslateTextAsync(bestDetected.Text, Guid.NewGuid());
+                    throw new OcrEngineNotSelectedException();
                 }
 
-                translationTask.Wait(TRANSLATION_TIMEOUT_MS);
-            }
-            catch (CaptureException ex)
-            {
-                _chatTextMediator.SendText($"Failed to capture screen ({ex.Message})", false);
-                _logger.LogError(ex, $"Screen capture failed (code: {ex.ErrorCode})");
-            }
-            catch (TextDetectionException ex)
-            {
-                ReportDetectionFailure(ex, always: true);
-            }
-            catch (Exception ex)
-            {
-                _chatTextMediator.SendText($"{_translator.GetType().Name} failed: {ex.Message}. Try to change translator or switch VPN location.", false);
-                _logger.LogError(ex, $"Processing iteration failed due to unknown error");
+                _onceTimeCapturer ??= _capturerFactory.CreateCapturer(true)
+                                      ?? throw new CaptureException("Failed to initialize capturer");
+
+                byte[] screenshot = _onceTimeCapturer.CaptureScreen(captureArea);
+                onCaptured?.Invoke();
+                cancellationToken.ThrowIfCancellationRequested();
+
+                // TODO: sometimes one of task (win tts) is not complete long time and translation is not working
+                var detectionTasks = engines.Select(engine => _textProvider.GetTextAsync(engine, screenshot, keepLineBreaks)).ToArray();
+
+                return GetBestDetectionResult(WaitDetectionResults(detectionTasks), 3).Text;
             }
         }
 
@@ -441,11 +422,11 @@ namespace Translumo.Processing
                 .ToArray();
         }
 
-        private void ReportDetectionFailure(TextDetectionException ex, bool always = false)
+        private void ReportDetectionFailure(TextDetectionException ex)
         {
             lock (_obj)
             {
-                if (!_reportedFailedEngines.Add(ex.SourceOCREngineType) && !always)
+                if (!_reportedFailedEngines.Add(ex.SourceOCREngineType))
                 {
                     return;
                 }

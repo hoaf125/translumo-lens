@@ -5,25 +5,41 @@
         <ResourceDictionary Source="pack://application:,,,/MaterialDesignColors;component/Themes/materialdesigncolor.cyan.accent.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <SolidColorBrush x:Key="PrimaryHueLightBrush" Color="#fbffff" />
+    <SolidColorBrush x:Key="PrimaryHueLightBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="PrimaryHueLightForegroundBrush" Color="{StaticResource Accent400Foreground}" />
-    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#c7f7ff" />
-    <SolidColorBrush x:Key="PrimaryHueMidForegroundBrush" Color="{StaticResource Accent400Foreground}" />
-    <SolidColorBrush x:Key="PrimaryHueDarkBrush" Color="#95c4cc" />
-    <SolidColorBrush x:Key="PrimaryHueDarkForegroundBrush" Color="{StaticResource Accent400Foreground}" />
+    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#6C5CF0" />
+    <SolidColorBrush x:Key="PrimaryHueMidForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PrimaryHueDarkBrush" Color="#5B4BE0" />
+    <SolidColorBrush x:Key="PrimaryHueDarkForegroundBrush" Color="#FFFFFF" />
 
-    <SolidColorBrush x:Key="SecondaryHueLightBrush" Color="#fbffff" />
+    <SolidColorBrush x:Key="SecondaryHueLightBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="SecondaryHueLightForegroundBrush" Color="{StaticResource Accent400Foreground}" />
-    <SolidColorBrush x:Key="SecondaryHueMidBrush" Color="#c7ffea" />
+    <SolidColorBrush x:Key="SecondaryHueMidBrush" Color="#E4E0FF" />
     <SolidColorBrush x:Key="SecondaryHueMidForegroundBrush" Color="{StaticResource Accent400Foreground}" />
-    <SolidColorBrush x:Key="SecondaryHueDarkBrush" Color="#95ccb8" />
+    <SolidColorBrush x:Key="SecondaryHueDarkBrush" Color="#5B4BE0" />
     <SolidColorBrush x:Key="SecondaryHueDarkForegroundBrush" Color="{StaticResource Accent400Foreground}" />
 
     <SolidColorBrush x:Key="ErrorBrush" Color="#f03a16" />
     <SolidColorBrush x:Key="WarningBrush" Color="#ffdad6" />
-    <SolidColorBrush x:Key="HoverBackgroundBrush" Color="#ebf5f7" />
-    <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#2f6069" />
+    <SolidColorBrush x:Key="HoverBackgroundBrush" Color="#E9EBF1" />
+    <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#5B4BE0" />
     <SolidColorBrush x:Key="ChromeForegroundBrush" Color="#fffafafa" />
-    <SolidColorBrush x:Key="ChromeSelectionBrush" Color="#3f7d8a" />
+    <SolidColorBrush x:Key="ChromeSelectionBrush" Color="#6C5CF0" />
+
+    <!--  Settings window and translation popup  -->
+    <SolidColorBrush x:Key="Ui.WindowBrush" Color="#F4F5F8" />
+    <SolidColorBrush x:Key="Ui.CardBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Ui.CardBorderBrush" Color="#E4E6EC" />
+    <SolidColorBrush x:Key="Ui.ControlBrush" Color="#F3F4F7" />
+    <SolidColorBrush x:Key="Ui.ControlHoverBrush" Color="#E9EBF1" />
+    <SolidColorBrush x:Key="Ui.ChipBorderBrush" Color="#D5D8E0" />
+    <SolidColorBrush x:Key="Ui.TextBrush" Color="#1C1D22" />
+    <SolidColorBrush x:Key="Ui.MutedTextBrush" Color="#626672" />
+    <SolidColorBrush x:Key="Ui.AccentBrush" Color="#6C5CF0" />
+    <SolidColorBrush x:Key="Ui.AccentHoverBrush" Color="#5B4BE0" />
+    <SolidColorBrush x:Key="Ui.FocusBrush" Color="#6C5CF0" />
+    <SolidColorBrush x:Key="Ui.SwitchOffBrush" Color="#C3C7D1" />
+    <SolidColorBrush x:Key="Ui.ErrorBrush" Color="#C9341E" />
+    <SolidColorBrush x:Key="Ui.SuccessBrush" Color="#14804A" />
 
 </ResourceDictionary>

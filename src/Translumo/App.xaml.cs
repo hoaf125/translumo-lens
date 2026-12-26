@@ -19,7 +19,6 @@ using Translumo.Infrastructure.Encryption;
 using Translumo.Infrastructure.Language;
 using Translumo.Infrastructure.MachineLearning;
 using Translumo.Infrastructure.Python;
-using Translumo.MVVM.Models;
 using Translumo.MVVM.ViewModels;
 using Translumo.OCR;
 using Translumo.OCR.Configuration;
@@ -45,9 +44,13 @@ namespace Translumo
         private readonly ServiceProvider _serviceProvider;
         private readonly ILogger _logger;
         private readonly HashSet<string> _reportedErrors = new HashSet<string>();
+        private readonly SingleInstance _singleInstance = new SingleInstance();
 
         public App()
         {
+            // Logs are written to the working directory, which is a system one if the app is launched at Windows startup
+            Environment.CurrentDirectory = AppContext.BaseDirectory;
+
             Log.Logger = CreateLogger();
 
             ServiceCollection services = new ServiceCollection();
@@ -116,6 +119,13 @@ namespace Translumo
         {
             base.OnExit(e);
 
+            if (!_singleInstance.IsFirst)
+            {
+                return;
+            }
+
+            _serviceProvider.GetService<AppController>().Dispose();
+            _singleInstance.Dispose();
             ThemeManager.StopFollowingSystemTheme();
 
             var configurationStorage = _serviceProvider.GetService<ConfigurationStorage>();
@@ -125,6 +135,13 @@ namespace Translumo
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+
+            if (!_singleInstance.IsFirst)
+            {
+                _singleInstance.NotifyFirst();
+                Shutdown();
+                return;
+            }
 
             CheckIfPathsIsASCII();
 
@@ -136,11 +153,20 @@ namespace Translumo
             var systemConfiguration = _serviceProvider.GetService<SystemConfiguration>();
             LocalizationManager.ChangeAppCulture(new CultureInfo(systemConfiguration.ApplicationCulture));
 
-            var chatViewModel = _serviceProvider.GetService<ChatWindowViewModel>();
-            var dialogService = _serviceProvider.GetService<DialogService>();
-            dialogService.ShowWindowAsync(chatViewModel);
+            ThemeManager.SetMode(systemConfiguration.Theme);
+            systemConfiguration.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(SystemConfiguration.Theme))
+                {
+                    ThemeManager.SetMode(systemConfiguration.Theme);
+                }
+            };
 
             _serviceProvider.RegisterUIInputController();
+
+            var appController = _serviceProvider.GetService<AppController>();
+            appController.Start(showSettings: !e.Args.Contains(StartupManager.BACKGROUND_ARGUMENT));
+            _singleInstance.OnNextStarted(() => Dispatcher.InvokeAsync(appController.ShowSettings));
         }
 
         private void ConfigureServices(ServiceCollection services)
@@ -148,7 +174,6 @@ namespace Translumo
             services.AddLogging(builder => builder.AddSerilog(/*Log.Logger,*/ dispose: true));
 
             services.AddScoped<SettingsViewModel>();
-            services.AddScoped<AppearanceSettingsViewModel>();
             services.AddScoped<HotkeysSettingsViewModel>();
             services.AddScoped<LanguagesSettingsViewModel>();
             services.AddScoped<OcrSettingsViewModel>();
@@ -166,8 +191,8 @@ namespace Translumo
             services.AddSingleton<IChatTextMediator, ChatUITextMediator>(provider => chatMediatorInstance);
             services.AddSingleton<ChatUITextMediator>(chatMediatorInstance);
             services.AddSingleton<Services.AnkiService>();
-            services.AddSingleton<ChatWindowViewModel>();
-            services.AddSingleton<ChatWindowModel>();
+            services.AddSingleton<CaptureTranslationService>();
+            services.AddSingleton<AppController>();
             services.AddSingleton<HotKeysServiceManager>();
             services.AddSingleton<ScreenCaptureConfiguration>();
             services.AddSingleton<DialogService>();

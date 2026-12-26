@@ -15,9 +15,6 @@ namespace Translumo.Services
         public int CaptureAttempts { get; set; } = 3;
         public int AttemptDelayMs { get; set; } = 300;
 
-        private int _height;
-        private int _width;
-
         private readonly ScreenCaptureConfiguration _configuration;
 
         public BitBltScreenCapture(ScreenCaptureConfiguration configuration)
@@ -27,8 +24,6 @@ namespace Translumo.Services
 
         public void Initialize()
         {
-            _width = Win32Interfaces.GetSystemMetrics(SystemMetricTypes.SM_CXVIRTUALSCREEN);
-            _height = Win32Interfaces.GetSystemMetrics(SystemMetricTypes.SM_CYVIRTUALSCREEN);
         }
 
         public byte[] CaptureScreen()
@@ -55,19 +50,20 @@ namespace Translumo.Services
             IntPtr hdcSrc = IntPtr.Zero;
             IntPtr hdcDest = IntPtr.Zero;
             IntPtr hBitmap = IntPtr.Zero;
+            var area = Rectangle.Round(captureArea);
 
             try
             { 
                 hdcSrc = Win32Interfaces.GetDCEx(IntPtr.Zero, IntPtr.Zero,
                     DeviceContextValues.Window | DeviceContextValues.Cache | DeviceContextValues.LockWindowUpdate);
                 hdcDest = Win32Interfaces.CreateCompatibleDC(hdcSrc);
-                hBitmap = Win32Interfaces.CreateCompatibleBitmap(hdcSrc, _width, _height);
+                hBitmap = Win32Interfaces.CreateCompatibleBitmap(hdcSrc, area.Width, area.Height);
                 var hOld = Win32Interfaces.SelectObject(hdcDest, hBitmap);
-                Win32Interfaces.BitBlt(hdcDest, 0, 0, _width, _height, hdcSrc, 0, 0, TernaryRasterOperations.SRCCOPY);
+                Win32Interfaces.BitBlt(hdcDest, 0, 0, area.Width, area.Height, hdcSrc, area.X, area.Y, TernaryRasterOperations.SRCCOPY);
                 Win32Interfaces.SelectObject(hdcDest, hOld);
 
                 using var img = Image.FromHbitmap(hBitmap);
-                using var bitmap = img.Clone(captureArea, PixelFormat.Format32bppArgb);
+                using var bitmap = img.Clone(new Rectangle(Point.Empty, area.Size), PixelFormat.Format32bppArgb);
 
                 return bitmap.ToBytes(ImageFormat.Tiff);
             }

@@ -37,7 +37,8 @@ namespace Translumo.Processing.TextProcessing
             this._configuration = configuration;
         }
 
-        public virtual TextDetectionResult GetText(IOCREngine ocrEngine, byte[] img)
+        /// <param name="keepFormatting">Overrides configured value if specified</param>
+        public virtual TextDetectionResult GetText(IOCREngine ocrEngine, byte[] img, bool? keepFormatting = null)
         {
             try
             {
@@ -48,7 +49,7 @@ namespace Translumo.Processing.TextProcessing
                 return new TextDetectionResult(ocrEngine, _languageDescriptor)
                 {
                     ValidityScore = scorePrediction,
-                    Text = _configuration.KeepFormatting ? string.Join(Environment.NewLine, detectedLines) :  resultText,
+                    Text = keepFormatting ?? _configuration.KeepFormatting ? string.Join(Environment.NewLine, detectedLines) :  resultText,
                     ValidatedText = validatedText
                 };
             }
@@ -58,9 +59,9 @@ namespace Translumo.Processing.TextProcessing
             }
         }
 
-        public virtual Task<TextDetectionResult> GetTextAsync(IOCREngine ocrEngine, byte[] img)
+        public virtual Task<TextDetectionResult> GetTextAsync(IOCREngine ocrEngine, byte[] img, bool? keepFormatting = null)
         {
-            return Factory.StartNew(() => GetText(ocrEngine, img));
+            return Factory.StartNew(() => GetText(ocrEngine, img, keepFormatting));
         }
 
         private string PreProcessTextLines(IEnumerable<string> textLines)

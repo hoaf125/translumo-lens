@@ -1,12 +1,7 @@
-﻿using System;
-using System.ComponentModel;
-using System.Threading;
+using System;
+using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Input;
-using System.Windows.Media.Animation;
-using Translumo.Infrastructure.Language;
-using Translumo.MVVM.ViewModels;
-using Translumo.Services;
+using System.Windows.Interop;
 using Translumo.Utils;
 
 namespace Translumo.MVVM.Views
@@ -16,104 +11,39 @@ namespace Translumo.MVVM.Views
     /// </summary>
     public partial class SettingsView : Window
     {
-        private SettingsViewModel ViewModel => DataContext as SettingsViewModel;
+        private const double SCREEN_MARGIN = 16;
+        private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 
-        private Storyboard _toOpenStoryboard;
-        private Storyboard _toCloseStoryboard;
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
         public SettingsView()
         {
             InitializeComponent();
-            this.Loaded += OnLoaded;
+
+            MaxHeight = SystemParameters.WorkArea.Height - 2 * SCREEN_MARGIN;
+            SourceInitialized += (_, _) => UpdateTitleBar();
+            Loaded += (_, _) => Activate();
+            SizeChanged += OnSizeChanged;
+            ThemeManager.ThemeChanged += UpdateTitleBar;
+            Closed += (_, _) => ThemeManager.ThemeChanged -= UpdateTitleBar;
         }
 
-        private void OnLoaded(object sender, RoutedEventArgs e)
+        private void UpdateTitleBar()
         {
-            _toOpenStoryboard = CreateStoryboardToOpenWindow(true);
-            _toCloseStoryboard = CreateStoryboardToOpenWindow(false);
-
-            this.Activate();
+            var isDark = ThemeManager.CurrentTheme == AppTheme.Dark ? 1 : 0;
+            DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref isDark, sizeof(int));
         }
 
-        private void ViewModelOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void OnSizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(SettingsViewModel.AdditionPanelOpened))
+            // Additional rows make the window higher, its bottom has to stay on the main screen
+            var workArea = SystemParameters.WorkArea;
+            var isOnMainScreen = Left < workArea.Right && Left + ActualWidth > workArea.Left && Top < workArea.Bottom && Top >= workArea.Top;
+            if (isOnMainScreen && Top + ActualHeight > workArea.Bottom - SCREEN_MARGIN)
             {
-                if (ViewModel.AdditionPanelOpened)
-                {
-                    this.BeginStoryboard(_toOpenStoryboard, HandoffBehavior.Compose, true);
-                }
-                else
-                {
-                    this.BeginStoryboard(_toCloseStoryboard, HandoffBehavior.Compose, true);
-                }
+                Top = Math.Max(workArea.Top, workArea.Bottom - SCREEN_MARGIN - ActualHeight);
             }
-        }
-
-        private Storyboard CreateStoryboardToOpenWindow(bool toOpen)
-        {
-            const int ADD_WINDOW_WIDTH = 205;
-            DoubleAnimation widthAnimation = new DoubleAnimation
-            {
-                To = this.ActualWidth + (toOpen ? ADD_WINDOW_WIDTH : 0),
-                From = this.ActualWidth + (toOpen ? 0 : ADD_WINDOW_WIDTH),
-                Duration = TimeSpan.FromMilliseconds(500)
-            };
-
-            Storyboard.SetTargetProperty(widthAnimation, new PropertyPath(Window.WidthProperty));
-            Storyboard.SetTarget(widthAnimation, this);
-
-            var storyboard = new Storyboard();
-            storyboard.Children.Add(widthAnimation);
-
-            return storyboard;
-        }
-
-        private void wSettings_SourceInitialized(object sender, EventArgs e)
-        {
-            ViewModel.PropertyChanged += ViewModelOnPropertyChanged;
-        }
-
-        private void wSettings_Activated(object sender, EventArgs e)
-        {
-            //this.Topmost = true;
-        }
-
-        private void wSettings_Deactivated(object sender, EventArgs e)
-        {
-            //this.Topmost = true;
-            //this.Activate();
-        }
-
-        private void wSettings_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (e.ChangedButton == MouseButton.Left)
-            {
-                this.DragMove();
-            }
-        }
-
-        private void SnMenu_Loaded(object sender, RoutedEventArgs e)
-        {
-            var sideNav = sender as MaterialDesignExtensions.Controls.SideNavigation;
-            if (sideNav == null) return;
-
-            // Check if there is at least one item
-            if (sideNav.Items.Count > 0)
-            {
-                // Set the first item as selected
-                sideNav.SelectedItem = (MaterialDesignExtensions.Model.INavigationItem)sideNav.Items[0];
-            }
-        }
-
-        private void OnLookupperLinkClick(object sender, RoutedEventArgs e)
-        {
-            var destinationurl = LocalizationManager.GetValue($"Str.Lookupper.Url");
-            var sInfo = new System.Diagnostics.ProcessStartInfo(destinationurl)
-            {
-                UseShellExecute = true
-            };
-            System.Diagnostics.Process.Start(sInfo);
         }
     }
 }

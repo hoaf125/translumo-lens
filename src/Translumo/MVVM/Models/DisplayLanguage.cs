@@ -31,5 +31,11 @@ namespace Translumo.MVVM.Models
             this.LanguageDescriptor = languageDescriptor;
             this.DisplayName = displayName;
         }
+
+        // Used by screen readers
+        public override string ToString()
+        {
+            return DisplayName;
+        }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows;
 using Microsoft.Win32;
+using Translumo.Configuration;
 
 namespace Translumo.Utils
 {
@@ -15,6 +16,12 @@ namespace Translumo.Utils
         private const string PersonalizeKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
         private const string AppsUseLightThemeValue = "AppsUseLightTheme";
 
+        public static event Action ThemeChanged;
+
+        public static AppTheme CurrentTheme { get; private set; } = AppTheme.Light;
+
+        private static ThemeMode _mode = ThemeMode.System;
+
         public static AppTheme GetSystemTheme()
         {
             using var personalizeKey = Registry.CurrentUser.OpenSubKey(PersonalizeKeyPath);
@@ -26,7 +33,7 @@ namespace Translumo.Utils
 
         public static void StartFollowingSystemTheme()
         {
-            ApplySystemTheme();
+            ApplyTheme();
             SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         }
 
@@ -35,12 +42,23 @@ namespace Translumo.Utils
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         }
 
-        public static void ApplySystemTheme()
+        public static void SetMode(ThemeMode mode)
         {
-            ChangeAppTheme(GetSystemTheme());
+            _mode = mode;
+            ApplyTheme();
         }
 
-        public static void ChangeAppTheme(AppTheme theme)
+        private static void ApplyTheme()
+        {
+            ChangeAppTheme(_mode switch
+            {
+                ThemeMode.Light => AppTheme.Light,
+                ThemeMode.Dark => AppTheme.Dark,
+                _ => GetSystemTheme()
+            });
+        }
+
+        private static void ChangeAppTheme(AppTheme theme)
         {
             var resources = Application.Current?.Resources;
             if (resources == null)
@@ -57,7 +75,11 @@ namespace Translumo.Utils
             }
 
             var newDictionary = new ResourceDictionary() { Source = new Uri(source, UriKind.Relative) };
-            ResourceDictionaryHelper.TryReplace(resources, currentDictionary, newDictionary);
+            if (ResourceDictionaryHelper.TryReplace(resources, currentDictionary, newDictionary))
+            {
+                CurrentTheme = theme;
+                ThemeChanged?.Invoke();
+            }
         }
 
         private static string GetThemeSource(AppTheme theme)
@@ -72,7 +94,7 @@ namespace Translumo.Utils
                 return;
             }
 
-            Application.Current?.Dispatcher.Invoke(ApplySystemTheme);
+            Application.Current?.Dispatcher.Invoke(ApplyTheme);
         }
     }
 }

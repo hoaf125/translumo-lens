@@ -10,13 +10,9 @@ namespace Translumo.HotKeys
 {
     public class HotKeysServiceManager
     {
-        public event EventHandler SelectAreaKeyPressed;
-        public event EventHandler ChatVisibilityKeyPressed;
-        public event EventHandler TranslationStateKeyPressed;
+        public event EventHandler TranslateScreenKeyPressed;
+        public event EventHandler TranslateRegionKeyPressed;
         public event EventHandler SettingVisibilityKeyPressed;
-        public event EventHandler ShowSelectionAreaKeyPressed;
-        public event EventHandler OnceTranslateKeyPressed;
-        public event EventHandler WindowStyleChangeKeyPressed;
 
         public HotKeysConfiguration Configuration { get; }
         public bool GamepadHotkeysEnabled { get; }
@@ -35,13 +31,9 @@ namespace Translumo.HotKeys
             this.GamepadHotkeysEnabled = controllerService.TryChangeListenState(true);
             this._keyNamesLink = new[]
             {
-                (nameof(configuration.ChatVisibilityKey), nameof(configuration.ChatVisibilityGamepadKey)),
-                (nameof(configuration.SelectAreaKey), nameof(configuration.SelectAreaGamepadKey)),
-                (nameof(configuration.TranslationStateKey), nameof(configuration.TranslationStateGamepadKey)),
+                (nameof(configuration.TranslateScreenKey), nameof(configuration.TranslateScreenGamepadKey)),
+                (nameof(configuration.TranslateRegionKey), nameof(configuration.TranslateRegionGamepadKey)),
                 (nameof(configuration.SettingVisibilityKey), nameof(configuration.SettingVisibilityGamepadKey)),
-                (nameof(configuration.ShowSelectionAreaKey), nameof(configuration.ShowSelectionAreaGamepadKey)),
-                (nameof(configuration.OnceTranslateKey), nameof(configuration.OnceTranslateGamepadKey)),
-                (nameof(configuration.WindowStyleChangeKey), nameof(configuration.WindowStyleChangeGamepadKey)),
             };
 
             if (GamepadHotkeysEnabled)
@@ -99,21 +91,10 @@ namespace Translumo.HotKeys
             }
         }
 
-        public string GetRegisteredKeyCaption(string keyActionName)
+        /// <returns>False if the hotkey can't be used, usually because another app has already taken it</returns>
+        public bool IsRegistered(string keyActionName)
         {
-            if (GamepadHotkeysEnabled)
-            {
-                var gpKeyActionName = GetAssociativeGamepadHotKey(keyActionName);
-                var gpHotKey = Configuration.GetType().GetProperty(gpKeyActionName)?.GetValue(Configuration) as GamepadHotKeyInfo;
-                if ((gpHotKey?.Key ?? GamepadKeyCode.None) != GamepadKeyCode.None)
-                {
-                    return gpHotKey.ToString();
-                }
-            }
-
-            var hotKey = Configuration.GetType().GetProperty(keyActionName)?.GetValue(Configuration) as HotKeyInfo;
-
-            return hotKey?.ToString();
+            return _registeredHotKeys[keyActionName].Registered || _registeredHotKeys[keyActionName].Suspended;
         }
 
         private void ConfigurationOnPropertyChanged(object sender, PropertyChangedEventArgs e)
@@ -165,19 +146,14 @@ namespace Translumo.HotKeys
                 .gamepadActionName;
         }
 
-        private void OnTranslationStatePressed()
+        private void OnTranslateScreenPressed()
         {
-            TranslationStateKeyPressed?.Invoke(this, EventArgs.Empty);
+            TranslateScreenKeyPressed?.Invoke(this, EventArgs.Empty);
         }
 
-        private void OnSelectAreaPressed()
+        private void OnTranslateRegionPressed()
         {
-            SelectAreaKeyPressed?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void OnChatVisibilityPressed()
-        {
-            ChatVisibilityKeyPressed?.Invoke(this, EventArgs.Empty);
+            TranslateRegionKeyPressed?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnSettingVisibilityPressed()
@@ -185,52 +161,21 @@ namespace Translumo.HotKeys
             SettingVisibilityKeyPressed?.Invoke(this, EventArgs.Empty);
         }
 
-        private void OnShowSelectionAreaPressed()
-        {
-            ShowSelectionAreaKeyPressed?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void OnOnceTranslatePressed()
-        {
-            OnceTranslateKeyPressed?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void OnWindowStyleChangePressed()
-        {
-            WindowStyleChangeKeyPressed?.Invoke(this, EventArgs.Empty);
-        }
-
         private IDictionary<string, HotKey> InitializeHotKeys(HotKeysConfiguration configuration)
         {
             return new Dictionary<string, HotKey>()
             {
                 {
-                    nameof(configuration.ChatVisibilityKey), new HotKey(configuration.ChatVisibilityKey.Key, 
-                        configuration.ChatVisibilityKey.KeyModifier, OnChatVisibilityPressed)
+                    nameof(configuration.TranslateScreenKey), new HotKey(configuration.TranslateScreenKey.Key,
+                        configuration.TranslateScreenKey.KeyModifier, OnTranslateScreenPressed)
                 },
                 {
-                    nameof(configuration.SelectAreaKey), new HotKey(configuration.SelectAreaKey.Key,
-                        configuration.SelectAreaKey.KeyModifier, OnSelectAreaPressed)
-                },
-                {
-                    nameof(configuration.TranslationStateKey), new HotKey(configuration.TranslationStateKey.Key,
-                        configuration.TranslationStateKey.KeyModifier, OnTranslationStatePressed)
+                    nameof(configuration.TranslateRegionKey), new HotKey(configuration.TranslateRegionKey.Key,
+                        configuration.TranslateRegionKey.KeyModifier, OnTranslateRegionPressed)
                 },
                 {
                     nameof(configuration.SettingVisibilityKey), new HotKey(configuration.SettingVisibilityKey.Key,
                         configuration.SettingVisibilityKey.KeyModifier, OnSettingVisibilityPressed)
-                },
-                {
-                    nameof(configuration.ShowSelectionAreaKey), new HotKey(configuration.ShowSelectionAreaKey.Key,
-                        configuration.ShowSelectionAreaKey.KeyModifier, OnShowSelectionAreaPressed)
-                },
-                {
-                    nameof(configuration.OnceTranslateKey), new HotKey(configuration.OnceTranslateKey.Key,
-                        configuration.OnceTranslateKey.KeyModifier, OnOnceTranslatePressed)
-                },
-                {
-                    nameof(configuration.WindowStyleChangeKey), new HotKey(configuration.WindowStyleChangeKey.Key,
-                        configuration.WindowStyleChangeKey.KeyModifier, OnWindowStyleChangePressed)
                 }
             };
         }
@@ -239,13 +184,9 @@ namespace Translumo.HotKeys
         {
             return new Dictionary<string, GamepadHotKey>()
             {
-                { nameof(configuration.ChatVisibilityGamepadKey), new GamepadHotKey(configuration.ChatVisibilityGamepadKey.Key, OnChatVisibilityPressed) },
-                { nameof(configuration.SelectAreaGamepadKey), new GamepadHotKey(configuration.SelectAreaGamepadKey.Key, OnSelectAreaPressed) },
-                { nameof(configuration.TranslationStateGamepadKey), new GamepadHotKey(configuration.TranslationStateGamepadKey.Key, OnTranslationStatePressed) },
-                { nameof(configuration.SettingVisibilityGamepadKey), new GamepadHotKey(configuration.SettingVisibilityGamepadKey.Key, OnSettingVisibilityPressed) },
-                { nameof(configuration.ShowSelectionAreaGamepadKey), new GamepadHotKey(configuration.ShowSelectionAreaGamepadKey.Key, OnShowSelectionAreaPressed) },
-                { nameof(configuration.OnceTranslateGamepadKey), new GamepadHotKey(configuration.OnceTranslateGamepadKey.Key, OnOnceTranslatePressed) },
-                { nameof(configuration.WindowStyleChangeGamepadKey), new GamepadHotKey(configuration.WindowStyleChangeGamepadKey.Key, OnWindowStyleChangePressed) }
+                { nameof(configuration.TranslateScreenGamepadKey), new GamepadHotKey(configuration.TranslateScreenGamepadKey.Key, OnTranslateScreenPressed) },
+                { nameof(configuration.TranslateRegionGamepadKey), new GamepadHotKey(configuration.TranslateRegionGamepadKey.Key, OnTranslateRegionPressed) },
+                { nameof(configuration.SettingVisibilityGamepadKey), new GamepadHotKey(configuration.SettingVisibilityGamepadKey.Key, OnSettingVisibilityPressed) }
             };
         }
     }

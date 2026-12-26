@@ -1,0 +1,66 @@
+<Window
+    x:Class="Translumo.TranslationPopupWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Translumo"
+    AllowsTransparency="True"
+    Background="#01000000"
+    FontFamily="Segoe UI"
+    PreviewKeyDown="Window_OnPreviewKeyDown"
+    PreviewMouseDown="Window_OnPreviewMouseDown"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SourceInitialized="Window_OnSourceInitialized"
+    TextOptions.TextFormattingMode="Ideal"
+    Topmost="True"
+    WindowStartupLocation="Manual"
+    WindowStyle="None">
+    <Window.Resources>
+        <Style BasedOn="{StaticResource MaterialDesignScrollBarMinimal}" TargetType="ScrollBar" />
+    </Window.Resources>
+
+    <!--  Almost transparent window covers all monitors to catch a click at any place, only the card is visible  -->
+    <Canvas>
+        <Border
+            x:Name="Card"
+            Padding="18,14"
+            Background="{DynamicResource Ui.CardBrush}"
+            BorderBrush="{DynamicResource Ui.ChipBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="10"
+            SizeChanged="Card_OnSizeChanged"
+            TextElement.Foreground="{DynamicResource Ui.TextBrush}"
+            Visibility="Hidden">
+            <Border.Effect>
+                <DropShadowEffect
+                    BlurRadius="24"
+                    Direction="270"
+                    Opacity="0.35"
+                    ShadowDepth="4" />
+            </Border.Effect>
+            <Grid>
+                <StackPanel x:Name="ProgressPanel" Orientation="Horizontal">
+                    <ProgressBar
+                        Width="18"
+                        Height="18"
+                        Foreground="{DynamicResource Ui.AccentBrush}"
+                        IsIndeterminate="True"
+                        Style="{StaticResource MaterialDesignCircularProgressBar}" />
+                    <TextBlock
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        Text="{DynamicResource Str.Popup.Translating}" />
+                </StackPanel>
+                <ScrollViewer
+                    x:Name="ResultPanel"
+                    Focusable="False"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto"
+                    Visibility="Collapsed">
+                    <TextBlock x:Name="ResultText" TextWrapping="Wrap" />
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Canvas>
+</Window>

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Translumo is a Windows-only real-time screen translator (C#, WPF, .NET 8, x64). It captures a screen area, runs OCR, translates the text and shows it in an overlay, mainly for games.
+Translumo is a Windows-only real-time screen translator (C#, WPF, .NET 8, x64). On a hotkey it captures the screen or a selected region, runs OCR, translates the text and shows it in a popup, mainly for games.
 
 ## Build
 
@@ -19,32 +19,43 @@ dotnet build Translumo.sln
 - `mytranslumo.bat` runs the Debug build, building first if needed; `mytranslumo.bat build` forces a rebuild.
 - There are no automated tests. Verify by building and, for behaviour changes, running the app.
 - The app refuses to start from a path containing non-ASCII characters.
-- Logs go to `Logs/log.txt` (warnings and up) under the working directory; Debug builds also write `Logs/trace.txt`. Serilog adds the date to file names.
+- Logs go to `Logs/log.txt` (warnings and up) next to the exe (`App` sets the working directory); Debug builds also write `Logs/trace.txt`. Serilog adds the date to file names.
 
 ## Projects (`src/`)
 
 - `Translumo`: WPF app. MVVM views, hotkeys/gamepad, screen capturers, settings storage, updates. DI is set up in `App.xaml.cs`.
 - `Translumo.Processing`: translation loop, OCR result scoring, duplicate detection.
 - `Translumo.OCR`: Windows OCR (plain and preprocessed) and EasyOCR.
-- `Translumo.Translation`: Google (no key), DeepL and Yandex (user API keys).
+- `Translumo.Translation`: Google (no key), DeepL and Yandex (user API keys), local LLM (any OpenAI-compatible server, optional Google backup).
 - `Translumo.TTS`: Windows TTS. Silero is commented out.
 - `Translumo.Infrastructure`: language descriptors, ML.NET predictor, Python.NET wrapper, encryption.
 - `Translumo.Utils`: HTTP, Win32 and string helpers.
 
+## App flow
+
+The app has no main window: `ShutdownMode` is `OnExplicitShutdown` and only one instance runs (`SingleInstance`; a second start opens the settings of the first).
+
+- `AppController` connects the tray icon and hotkeys with actions and opens the settings. `--background` starts without the settings window (used by launch at startup).
+- `CaptureTranslationService` runs one translation: close own windows, capture, show `TranslationPopupWindow` with "Translating...", then its result or error. The popup must appear only after the capture (`onCaptured`), otherwise it gets captured itself. It covers all monitors with an almost transparent window, so a click anywhere closes it and cancels the translation.
+- `IProcessingService.TranslateOnceAsync` captures with BitBlt first, runs all engines, picks the best score and translates.
+- Areas passed between these classes are in device pixels; `MonitorHelper` works with them too.
+
 ## Translation loop
+
+Continuous translation. Nothing in the UI starts it now and nothing subscribes to its `IChatTextMediator` messages.
 
 `TranslationProcessingService.TranslateInternal` runs on a background thread:
 
-1. Capture the screen (DirectX, falling back to BitBlt; one-off translation prefers BitBlt). If the image is unchanged, skip the rest; the text cache is kept alive only while the image contains text, so a line that disappears and returns is translated again.
+1. Capture the screen (DirectX, falling back to BitBlt). If the image is unchanged, skip the rest; the text cache is kept alive only while the image contains text, so a line that disappears and returns is translated again.
 2. Run only the engine with the highest `PrimaryPriority`. Stop here if the text is invalid or cached.
 3. Run the remaining engines in parallel on the same screenshot. A failing engine is reported once and ignored.
 4. Pick the highest ML validity score; three or more identical results win outright.
 5. Drop near-duplicates by fuzzy matching (`TextResultCacheService`).
-6. Translate (at most 4 tasks at once), then send to the overlay and TTS.
+6. Translate (at most 4 tasks at once), then send to the mediator and TTS.
 
 The delays and similarity/score thresholds are interdependent tuning values. Don't change them as a side effect of other work.
 
-`_engines` and `_translator` are replaced from configuration change handlers while the loop runs, so keep reading them as snapshots. Send UI output through `IChatTextMediator`, which marshals to the UI thread.
+`_engines` and `_translator` are replaced from configuration change handlers while the loop runs, so keep reading them as snapshots.
 
 ## Settings
 
@@ -55,9 +66,11 @@ The delays and similarity/score thresholds are interdependent tuning values. Don
 
 ## Common changes
 
-- **Translator:** derive from `BaseTranslator<TContainer>`, then update the `Translators` enum and `TranslatorFactory`. For an API key, follow DeepL in `TranslationConfiguration`, `LanguagesSettingsViewModel` and its view.
-- **OCR engine:** implement `IOCREngine`, add an `OcrConfiguration` subclass with an `[XmlInclude]` on the base class, then update `OcrGeneralConfiguration.Default`, `OcrEnginesFactory` and the OCR settings view and view model.
+- **Translator:** derive from `BaseTranslator<TContainer>`, then update the `Translators` enum, `TranslatorFactory` and the engine list in `SettingsView.xaml`. For an API key, follow DeepL in `TranslationConfiguration`, `LanguagesSettingsViewModel` and `SettingsView.xaml`. `HttpReader` drops the port from the Host header, so use `HttpClient` for custom ports as `LocalLlmTranslator` does.
+- **OCR engine:** implement `IOCREngine`, add an `OcrConfiguration` subclass with an `[XmlInclude]` on the base class, then update `OcrGeneralConfiguration.Default`, `OcrEnginesFactory`, `OcrSettingsViewModel` and `SettingsView.xaml`.
 - **Language:** update the `Languages` enum and `LanguageDescriptorFactory`. Set `TranslationOnly = true` unless there is an OCR scoring model for it.
+- **Hotkey:** add a key and a gamepad key to `HotKeysConfiguration`, then update `HotKeysServiceManager`, `HotkeysSettingsViewModel` and `SettingsView.xaml`.
+- **Settings row:** use the `Ui.*` styles from `Themes/Ui.xaml`; add colors to both `Themes/Light.xaml` and `Themes/Dark.xaml`.
 - **UI text:** add the key to all three files in `src/Translumo/Resources/Localization/` (en-US, ru-RU, zh-CN).
 - **Python calls:** go through `PythonEngineWrapper.Execute`, which takes the GIL.
 - **Version:** set in `src/Translumo/AssemblyInfo.cs`, not the csproj.
@@ -66,4 +79,5 @@ The delays and similarity/score thresholds are interdependent tuning values. Don
 ## Unused code
 
 - `MainWindow.xaml` and its code-behind are excluded from the build.
-- Nothing opens `UI/TranslationOverlay` (the Anki export window). The live overlay is `MVVM/Views/ChatWindowView`.
+- Nothing opens `UI/TranslationOverlay` (the Anki export window). The live popup is `TranslationPopupWindow`.
+- Most of `ChatWindowConfiguration` belonged to the removed chat window; only `FontSize` and `TextProcessing` are still used.

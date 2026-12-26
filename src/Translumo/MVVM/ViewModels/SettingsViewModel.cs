@@ -1,103 +1,169 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.Globalization;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using MaterialDesignExtensions.Model;
-using MaterialDesignThemes.Wpf;
 using Microsoft.Extensions.Logging;
-using Microsoft.Toolkit.Mvvm.Input;
 using Translumo.Configuration;
 using Translumo.Dialog;
-using Translumo.MVVM.Common;
+using Translumo.Infrastructure.Constants;
+using Translumo.Services;
+using Translumo.Translation;
+using Translumo.Translation.Configuration;
+using Translumo.Translation.Exceptions;
 using Translumo.Utils;
 using RelayCommand = Translumo.MVVM.Common.RelayCommand;
 
 namespace Translumo.MVVM.ViewModels
 {
+    public sealed record TextSize(int Value, string Name)
+    {
+        public override string ToString() => Name;
+    }
+
     public sealed class SettingsViewModel : BindableBase, IDisposable
     {
-        public ObservableCollection<BaseNavigationItem> NavigationItems { get; set; }
-        public object SelectedViewModel
-        {
-            get => _selectedViewModel;
-            set => SetProperty(ref _selectedViewModel, value);
-        }
-        public bool AdditionPanelOpened
-        {
-            get => _additionalPanelOpened;
-            set => SetProperty(ref _additionalPanelOpened, value);
-        }
+        public LanguagesSettingsViewModel Languages { get; }
+        public OcrSettingsViewModel Ocr { get; }
+        public HotkeysSettingsViewModel Hotkeys { get; }
+        public SystemConfiguration SystemConfiguration { get; }
+        public ChatWindowConfiguration WindowConfiguration { get; }
+        public DialogService DialogService { get; }
+
+        public IReadOnlyList<TextSize> TextSizes { get; }
+
+        public string AboutText => $"Translumo v{Global.GetVersion()}";
         public bool HasUpdates { get; set; }
-        public CultureInfo[] AvailableLanguages { get; set; }
 
-        public SystemConfiguration SystemConfiguration { get; set; }
-        public DialogService DialogService { get; set; }
-        public ICommand NavigationItemSelectedCommand => new RelayCommand<INavigationItem>(OnNavigationItemSelected);
-        public ICommand AboutDialogOpenedCommand => new RelayCommand(OnAboutDialogOpened);
-
-        private object _selectedViewModel;
-        private bool _additionalPanelOpened;
-
-        public SettingsViewModel(DialogService dialogService, AppearanceSettingsViewModel appearanceVm, OcrSettingsViewModel ocrVm, 
-            LanguagesSettingsViewModel languagesVm, HotkeysSettingsViewModel hotkeysVm, SystemConfiguration systemConfiguration, ILogger<SettingsViewModel> logger)
+        public bool LaunchAtStartup
         {
-            this.NavigationItems = new ObservableCollection<BaseNavigationItem>();
-            this.DialogService = dialogService;
-            this.SystemConfiguration = systemConfiguration;
-            this.AvailableLanguages = LocalizationManager.AvailableLocalizations.ToArray();
-
-            appearanceVm.PanelStateIsChanged += AppearanceVmOnPanelStateIsChanged;
-            languagesVm.PanelStateIsChanged += AppearanceVmOnPanelStateIsChanged;
-
-            AddNavigationItem(LocalizationManager.GetValue("Str.Navigation.Languages", false, OnLocalizedValueChanged, this), PackIconKind.Language, languagesVm);
-            AddNavigationItem(LocalizationManager.GetValue("Str.Navigation.Appearance", false, OnLocalizedValueChanged, this), PackIconKind.PaletteOutline, appearanceVm);
-            AddNavigationItem(LocalizationManager.GetValue("Str.Navigation.Ocr", false, OnLocalizedValueChanged, this), PackIconKind.Ocr, ocrVm);
-            AddNavigationItem(LocalizationManager.GetValue("Str.Navigation.HotKeys", false, OnLocalizedValueChanged, this), PackIconKind.KeyboardSettingsOutline, hotkeysVm);
-        }
-
-        private void OnLocalizedValueChanged(string key, string oldValue)
-        {
-            var navItem = NavigationItems.FirstOrDefault(item => ((NavigationItem)item).Label == oldValue) as NavigationItem;
-            if (navItem != null)
+            get => StartupManager.IsEnabled();
+            set
             {
-                navItem.Label = LocalizationManager.GetValue(key, false, OnLocalizedValueChanged, this);
-            }
-        }
-
-        private void AppearanceVmOnPanelStateIsChanged(object sender, bool e)
-        {
-            AdditionPanelOpened = e;
-        }
-        
-        private void AddNavigationItem(string label, PackIconKind icon, object viewModel)
-        {
-            NavigationItems.Add(new FirstLevelNavigationItem(){ Label = label, Icon = icon, IsSelectable = true, NavigationItemSelectedCallback = item => viewModel });
-        }
-
-        private void OnNavigationItemSelected(INavigationItem navigationItem)
-        {
-            var callbackResult = navigationItem?.NavigationItemSelectedCallback(navigationItem);
-            if (callbackResult?.GetType() != SelectedViewModel?.GetType())
-            {
-                if (SelectedViewModel is IAdditionalPanelController vmController)
+                try
                 {
-                    vmController.ClosePanel();
+                    StartupManager.SetEnabled(value);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to change launch at startup");
                 }
 
-                SelectedViewModel = callbackResult;
+                OnPropertyChanged();
             }
         }
 
-        private async void OnAboutDialogOpened()
+        public bool IsMoreOpened
         {
-            await DialogService.ShowDialogAsync(new AboutDialogViewModel() {HasUpdates = HasUpdates});
+            get => _isMoreOpened;
+            set => SetProperty(ref _isMoreOpened, value);
+        }
+
+        public bool IsConnectionTesting
+        {
+            get => _isConnectionTesting;
+            private set => SetProperty(ref _isConnectionTesting, value);
+        }
+
+        /// <summary>
+        /// Null if the connection hasn't been tested yet
+        /// </summary>
+        public bool? IsConnectionSuccessful
+        {
+            get => _isConnectionSuccessful;
+            private set => SetProperty(ref _isConnectionSuccessful, value);
+        }
+
+        public string ConnectionMessage
+        {
+            get => _connectionMessage;
+            private set => SetProperty(ref _connectionMessage, value);
+        }
+
+        public ICommand TranslateScreenCommand { get; }
+        public ICommand TranslateRegionCommand { get; }
+        public ICommand TestConnectionCommand { get; }
+        public ICommand OpenAboutCommand { get; }
+        public ICommand ToggleMoreCommand { get; }
+
+        private readonly TranslationConfiguration _translationConfiguration;
+        private readonly TranslatorFactory _translatorFactory;
+        private readonly ILogger _logger;
+
+        private bool _isMoreOpened;
+        private bool _isConnectionTesting;
+        private bool? _isConnectionSuccessful;
+        private string _connectionMessage;
+
+        public SettingsViewModel(DialogService dialogService, OcrSettingsViewModel ocrVm, LanguagesSettingsViewModel languagesVm, HotkeysSettingsViewModel hotkeysVm,
+            SystemConfiguration systemConfiguration, ChatWindowConfiguration windowConfiguration, TranslationConfiguration translationConfiguration,
+            TranslatorFactory translatorFactory, CaptureTranslationService captureTranslation, ILogger<SettingsViewModel> logger)
+        {
+            DialogService = dialogService;
+            Ocr = ocrVm;
+            Languages = languagesVm;
+            Hotkeys = hotkeysVm;
+            SystemConfiguration = systemConfiguration;
+            WindowConfiguration = windowConfiguration;
+            // Saved size may differ from the offered ones
+            TextSizes = new[] { 12, 14, 16, 18, 20, 24, 28, 32 }
+                .Append(windowConfiguration.FontSize)
+                .Distinct()
+                .Order()
+                .Select(size => new TextSize(size, size.ToString()))
+                .ToArray();
+            _translationConfiguration = translationConfiguration;
+            _translatorFactory = translatorFactory;
+            _logger = logger;
+            _translationConfiguration.PropertyChanged += TranslationConfigurationOnPropertyChanged;
+
+            TranslateScreenCommand = new RelayCommand(captureTranslation.TranslateScreen);
+            TranslateRegionCommand = new RelayCommand(captureTranslation.TranslateRegion);
+            TestConnectionCommand = new RelayCommand(() => _ = TestConnectionAsync());
+            OpenAboutCommand = new RelayCommand(() => _ = DialogService.ShowDialogAsync(new AboutDialogViewModel() { HasUpdates = HasUpdates }));
+            ToggleMoreCommand = new RelayCommand(() => IsMoreOpened = !IsMoreOpened);
         }
 
         public void Dispose()
         {
-            LocalizationManager.ReleaseChangedValuesCallbacks(this);
+            _translationConfiguration.PropertyChanged -= TranslationConfigurationOnPropertyChanged;
+        }
+
+        private void TranslationConfigurationOnPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            // The last result is not relevant for changed parameters
+            IsConnectionSuccessful = null;
+            ConnectionMessage = null;
+        }
+
+        private async Task TestConnectionAsync()
+        {
+            if (IsConnectionTesting)
+            {
+                return;
+            }
+
+            IsConnectionTesting = true;
+            IsConnectionSuccessful = null;
+            ConnectionMessage = LocalizationManager.GetValue("Str.Settings.Connecting");
+            var stopwatch = Stopwatch.StartNew();
+            try
+            {
+                await _translatorFactory.CreateLocalLlmTranslator(_translationConfiguration, false).TestConnectionAsync();
+                ConnectionMessage = string.Format(LocalizationManager.GetValue("Str.Settings.Connected"), stopwatch.Elapsed.TotalSeconds);
+                IsConnectionSuccessful = true;
+            }
+            catch (TranslationException ex)
+            {
+                ConnectionMessage = ex.Message;
+                IsConnectionSuccessful = false;
+            }
+            finally
+            {
+                IsConnectionTesting = false;
+            }
         }
     }
 }

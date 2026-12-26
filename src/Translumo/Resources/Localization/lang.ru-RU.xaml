@@ -6,8 +6,6 @@
     <!--  Generic  -->
     <system:String x:Key="Str.Login">Логин</system:String>
     <system:String x:Key="Str.Password">Пароль</system:String>
-    <system:String x:Key="Str.ExitConfirmation" xml:space="preserve">Хотите выйти из приложения?&#13;Можете использовать кнопку сворачивания для скрытия окна настроек (доступ к приложению останется через трей).</system:String>
-    <system:String x:Key="Str.ExitConfirmationCaption">Подтверждение выхода</system:String>
     <system:String x:Key="Str.NewVersion">Доступна новая версия!</system:String>
 
     <!--  Notifications  -->
@@ -16,75 +14,61 @@
     <system:String x:Key="Str.Title.SettingWindow" xml:space="preserve">Настройки - Translumo</system:String>
 
     <!--  Tray  -->
-    <system:String x:Key="Str.Tray.ShowHideSettings">Показать/Скрыть настройки</system:String>
-    <system:String x:Key="Str.Tray.ShowHideTranslation">Показать/Скрыть окно перевода</system:String>
+    <system:String x:Key="Str.Tray.Settings">Настройки</system:String>
     <system:String x:Key="Str.Tray.Exit">Выйти</system:String>
 
-    <!--  Chat  -->
-    <system:String x:Key="Str.Chat.SettingsOpened">Закройте окно настроек чтобы начать перевод</system:String>
-    <system:String x:Key="Str.Chat.WindowLocked">Окно перевода заблокировано</system:String>
-    <system:String x:Key="Str.Chat.WindowUnlocked">Окно перевода разблокировано</system:String>
+    <!--  Translation popup and settings window  -->
+    <system:String x:Key="Str.Popup.Translating">Перевод...</system:String>
+    <system:String x:Key="Str.Popup.NoText">Текст не найден</system:String>
+    <system:String x:Key="Str.Popup.RecognitionFailed">Не удалось распознать текст ({0}). Проверьте распознавание текста в настройках.</system:String>
+    <system:String x:Key="Str.Popup.CaptureFailed">Не удалось захватить экран: {0}</system:String>
+    <system:String x:Key="Str.Popup.NoOcrEngine">Распознавание текста выключено. Включите его в настройках.</system:String>
+    <system:String x:Key="Str.Popup.UnexpectedError">Не удалось перевести: {0}</system:String>
+    <system:String x:Key="Str.Settings.TranslateScreen">Перевести экран</system:String>
+    <system:String x:Key="Str.Settings.Region">Область</system:String>
+    <system:String x:Key="Str.Settings.TranslateFrom">Переводить с</system:String>
+    <system:String x:Key="Str.Settings.TranslateTo">Переводить на</system:String>
+    <system:String x:Key="Str.Settings.Engine">Переводчик</system:String>
+    <system:String x:Key="Str.Settings.LocalModel">Локальная ИИ-модель</system:String>
+    <system:String x:Key="Str.Settings.ServerAddress">Адрес сервера</system:String>
+    <system:String x:Key="Str.Settings.Model">Модель</system:String>
+    <system:String x:Key="Str.Settings.ApiKey">Ключ API</system:String>
+    <system:String x:Key="Str.Settings.GoogleBackup">Использовать Google как резерв</system:String>
+    <system:String x:Key="Str.Settings.TestConnection">Проверить подключение</system:String>
+    <system:String x:Key="Str.Settings.Connecting">Подключение...</system:String>
+    <system:String x:Key="Str.Settings.Connected">Подключено, ответ за {0:0.0} с</system:String>
+    <system:String x:Key="Str.Settings.ScreenShortcut">Клавиши для экрана</system:String>
+    <system:String x:Key="Str.Settings.RegionShortcut">Клавиши для области</system:String>
+    <system:String x:Key="Str.Settings.SettingsShortcut">Клавиши для настроек</system:String>
+    <system:String x:Key="Str.Settings.EditShortcut">Изменить сочетание</system:String>
+    <system:String x:Key="Str.Settings.PressKeys">Нажмите клавиши, Esc — отмена</system:String>
+    <system:String x:Key="Str.Settings.ModifierRequired">Добавьте Ctrl, Alt или Shift</system:String>
+    <system:String x:Key="Str.Settings.ShortcutUnavailable">Уже используется другим приложением</system:String>
+    <system:String x:Key="Str.Settings.Theme">Тема</system:String>
+    <system:String x:Key="Str.Settings.ThemeSystem">Системная</system:String>
+    <system:String x:Key="Str.Settings.ThemeLight">Светлая</system:String>
+    <system:String x:Key="Str.Settings.ThemeDark">Тёмная</system:String>
+    <system:String x:Key="Str.Settings.LaunchAtStartup">Запускать при старте Windows</system:String>
+    <system:String x:Key="Str.Settings.More">Другие настройки</system:String>
+    <system:String x:Key="Str.Settings.UiLanguage">Язык интерфейса</system:String>
+    <system:String x:Key="Str.Settings.TextSize">Размер текста перевода</system:String>
+    <system:String x:Key="Str.Settings.EasyOcr">EasyOCR (только NVIDIA)</system:String>
+    <system:String x:Key="Str.Settings.TtsNone">Выключено</system:String>
+    <system:String x:Key="Str.Settings.Voice">Голос</system:String>
+    <system:String x:Key="Str.Settings.TrayHint">Translumo продолжает работать в трее</system:String>
 
     <!--  Language settings  -->
-    <system:String x:Key="Str.LangSettings.SourceLang">Исходный язык</system:String>
-    <system:String x:Key="Str.LangSettings.TranslationLang">Язык перевода</system:String>
     <system:String x:Key="Str.LangSettings.YandexApiKey">Ключ API Яндекса</system:String>
     <system:String x:Key="Str.LangSettings.DeeplApiKey">Ключ API DeepL</system:String>
-    <system:String x:Key="Str.LangSettings.Translator">Переводчик</system:String>
     <system:String x:Key="Str.LangSettings.TtsSystem">Синтез речи (TTS)</system:String>
-
-    <!--  Hotkeys descriptions  -->
-    <system:String x:Key="Str.Hotkeys.ChatVisibility">Показать/скрыть окно перевода</system:String>
-    <system:String x:Key="Str.Hotkeys.SettingsVisibility">Показать/закрыть окно настроек</system:String>
-    <system:String x:Key="Str.Hotkeys.SelectArea">Выбрать область перевода</system:String>
-    <system:String x:Key="Str.Hotkeys.OnOffTranslation">Включить/выключить перевод</system:String>
-    <system:String x:Key="Str.Hotkeys.ShowSelectArea">Показать выбранную область перевода</system:String>
-    <system:String x:Key="Str.Hotkeys.OnceTranslate">Выбрать область и перевести текст один раз</system:String>
-    <system:String x:Key="Str.Hotkeys.WindowChangeStyle">Заблокировать/разблокировать окно перевода</system:String>
-    <system:String x:Key="Str.Hotkeys.SettingsShowHelp">Нажмите '{0}' чтобы открыть настройки</system:String>
-    <system:String x:Key="Str.Hotkeys.SelectAreaHelp">Нажмите '{0}' чтобы выбрать область захвата текста</system:String>
-    <system:String x:Key="Str.Hotkeys.OnTranslationHelp">Нажмите '{0}' чтобы начать перевод</system:String>
-    <system:String x:Key="Str.Hotkeys.GeneralHelp">Для управления приложением вы можете использовать контекстное меню из трея или горячие клавиши:</system:String>
-
-    <!--  Appearance settings  -->
-    <system:String x:Key="Str.AppearanceSettings.WindowColor">Цвет окна</system:String>
-    <system:String x:Key="Str.AppearanceSettings.FontColor">Цвет шрифта</system:String>
-    <system:String x:Key="Str.AppearanceSettings.FontSize">Размер шрифта</system:String>
-    <system:String x:Key="Str.AppearanceSettings.Bold">Жирный</system:String>
-    <system:String x:Key="Str.AppearanceSettings.ExcludeFromCaptue">Не захватывать окно перевода</system:String>
-    <system:String x:Key="Str.AppearanceSettings.LineSpacing" xml:space="preserve">Межстрочный&#13;интервал</system:String>
-    <system:String x:Key="Str.AppearanceSettings.WindowOpacity">Прозрачность окна</system:String>
-    <system:String x:Key="Str.AppearanceSettings.FontSizePanelCaption">Цвет окна — изменить</system:String>
-    <system:String x:Key="Str.AppearanceSettings.FontColorPanelCaption">Цвет шрифта — изменить</system:String>
-    <system:String x:Key="Str.AppearanceSettings.KeepFormatting" xml:space="preserve">Сохранять исходное&#13;форматирование</system:String>
-    <system:String x:Key="Str.AppearanceSettings.Left">Выравнивать текст по левому краю</system:String>
-    <system:String x:Key="Str.AppearanceSettings.Center">Выравнивать текст по центру</system:String>
-    <system:String x:Key="Str.AppearanceSettings.Right">Выравнивать текст по правому краю</system:String>
-    <system:String x:Key="Str.AppearanceSettings.Justify">Выравнивать текст по ширине</system:String>
-    <system:String x:Key="Str.AppearanceSettings.AutoClearTexts">Автоочистка окна</system:String>
-    <system:String x:Key="Str.AppearanceSettings.AutoClearTexts2">после бездействия</system:String>
-    <system:String x:Key="Str.AppearanceSettings.Ms">мс</system:String>
-
-
 
     <!--  OCR settings  -->
     <system:String x:Key="Str.OcrSettings.WindowsOcr">Windows OCR</system:String>
-    <system:String x:Key="Str.OcrSettings.EasyOcr">EasyOCR</system:String>
-    <system:String x:Key="Str.OcrSettings.WindowsOcrDesc" xml:space="preserve">Нативное OCR решение от Microsoft. Хорошо справляется со сложным фоном и шрифтами.&#13;&lt;Bold&gt;Влияние на производительность:&lt;/Bold&gt; минимальное</system:String>
-    <system:String x:Key="Str.OcrSettings.WindowsOcrDesc2">Необходима установка дополнительных языковых пакетов</system:String>
-    <system:String x:Key="Str.OcrSettings.EasyOcrDesc" xml:space="preserve">Наиболее продвинутое open-source OCR решение от Jaided AI.&#13;Высокая точность определение даже со сложным фоном и нестандартными шрифтами.&#13;&lt;Bold&gt;Влияние на производительность:&lt;/Bold&gt; высокое</system:String>
-    <system:String x:Key="Str.OcrSettings.EasyOcrDesc2">Необходима установка дополнительных модулей (Python, PyTorch)</system:String>
 
     <!--  About window  -->
     <system:String x:Key="Str.About.Authors">Авторы Алексей Вехов, Данил Юшков и сообщество Translumo</system:String>
     <system:String x:Key="Str.About.ProjectPage">Страница проекта</system:String>
     <system:String x:Key="Str.About.ReportIssue">Сообщить о проблеме</system:String>
-
-    <!--  Navigation menu  -->
-    <system:String x:Key="Str.Navigation.Languages">Языки</system:String>
-    <system:String x:Key="Str.Navigation.Appearance">Внешний вид</system:String>
-    <system:String x:Key="Str.Navigation.Ocr">Распознавание текста</system:String>
-    <system:String x:Key="Str.Navigation.HotKeys">Горячие клавиши</system:String>
 
     <!--  Languages  -->
     <system:String x:Key="Str.Languages.English">Английский</system:String>
@@ -144,13 +128,6 @@
     <system:String x:Key="Str.Stages.SwitchLanguageError">Ошибка смены языка: '{0}'</system:String>
     <system:String x:Key="Str.Stages.TtsNotSupportLanguageTemplate">{0} '{1}' не поддерживает '{2}' язык</system:String>
 
-    <!--  Buttons  -->
-    <system:String x:Key="Str.Button.ShowText">Показать пример текста</system:String>
-    <system:String x:Key="Str.Button.Apply">Применить</system:String>
-
     <system:String x:Key="Str.UnhandledError">Произошла непредвиденная ошибка:&#13;&#13;{0}&#13;&#13;Программа продолжит работу, но что-то может работать неправильно. Подробности в файле лога.</system:String>
-    <system:String x:Key="Str.Lookupper.ProjectNote">Мой другой проект</system:String>
-    <system:String x:Key="Str.Lookupper.LinkText">Lookupper — изучение языка через игры →</system:String>
-    <system:String x:Key="Str.Lookupper.Url">https://lookupper.ru</system:String>
 
 </ResourceDictionary>

@@ -64,6 +64,12 @@ namespace Translumo.HotKeys
 
             int virtualKeyCode = KeyInterop.VirtualKeyFromKey(Key);
             Id = virtualKeyCode + ((int)KeyModifiers * 0x10000);
+            if (_dictHotKeyToCalBackProc?.TryGetValue(Id, out var assigned) == true && assigned != this)
+            {
+                // The same combination is assigned to another action
+                return false;
+            }
+
             bool result = RegisterHotKey(IntPtr.Zero, Id, (UInt32)KeyModifiers, (UInt32)virtualKeyCode);
 
             if (_dictHotKeyToCalBackProc == null)
@@ -72,7 +78,7 @@ namespace Translumo.HotKeys
                 ComponentDispatcher.ThreadFilterMessage += ComponentDispatcherThreadFilterMessage;
             }
 
-            _dictHotKeyToCalBackProc.Add(Id, this);
+            _dictHotKeyToCalBackProc[Id] = this;
 
             // Debug.Print(result.ToString() + ", " + Id + ", " + virtualKeyCode);
             Registered = result;
@@ -90,7 +96,7 @@ namespace Translumo.HotKeys
         public void Unregister()
         {
             HotKey hotKey;
-            if (_dictHotKeyToCalBackProc.TryGetValue(Id, out hotKey))
+            if (_dictHotKeyToCalBackProc.TryGetValue(Id, out hotKey) && hotKey == this)
             {
                 Registered = !UnregisterHotKey(IntPtr.Zero, Id);
                 _dictHotKeyToCalBackProc.Remove(Id);

@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Translumo.Utils;
 using Color = System.Windows.Media.Color;
 using Point = System.Windows.Point;
 
@@ -67,7 +68,7 @@ namespace Translumo
 
         private void Grid_MouseUp(object sender, MouseButtonEventArgs e)
         {
-            if (_readonlyMode)
+            if (_readonlyMode || !_mouseIsDown)
             {
                 return;
             }
@@ -148,10 +149,15 @@ namespace Translumo
 
         private void SelectionAreaWindow_OnKeyDown(object sender, KeyEventArgs e)
         {
-            if (_readonlyMode)
+            if (_readonlyMode || e.Key == Key.Escape)
             {
                 CloseDialog(true);
             }
+        }
+
+        private void SelectionAreaWindow_OnSourceInitialized(object sender, EventArgs e)
+        {
+            MonitorHelper.SetBounds(this, MonitorHelper.GetMonitorUnderCursor());
         }
     }
 }

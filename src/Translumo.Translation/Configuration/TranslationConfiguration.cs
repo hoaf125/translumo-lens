@@ -59,11 +59,50 @@ namespace Translumo.Translation.Configuration
             }
         }
 
+        public string LocalLlmUrl
+        {
+            get => _localLlmUrl;
+            set
+            {
+                SetProperty(ref _localLlmUrl, value);
+            }
+        }
+
+        public string LocalLlmModel
+        {
+            get => _localLlmModel;
+            set
+            {
+                SetProperty(ref _localLlmModel, value);
+            }
+        }
+
+        public string LocalLlmApiKey
+        {
+            get => _localLlmApiKey;
+            set
+            {
+                SetProperty(ref _localLlmApiKey, value);
+            }
+        }
+
+        public bool LocalLlmUseGoogleBackup
+        {
+            get => _localLlmUseGoogleBackup;
+            set
+            {
+                SetProperty(ref _localLlmUseGoogleBackup, value);
+            }
+        }
 
         private Languages _translateFromLang;
         private Languages _translateToLang;
         private Translators _translator;
         private string _deeplApiKey = string.Empty;
         private string _yandexApiKey = string.Empty;
+        private string _localLlmUrl = "http://127.0.0.1:11434/v1";
+        private string _localLlmModel = string.Empty;
+        private string _localLlmApiKey = string.Empty;
+        private bool _localLlmUseGoogleBackup = true;
     }
 }

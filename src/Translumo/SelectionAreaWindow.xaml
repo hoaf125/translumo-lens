@@ -12,10 +12,12 @@
     Background="Black"
     KeyDown="SelectionAreaWindow_OnKeyDown"
     Loaded="SelectionAreaWindow_OnLoaded"
+    Cursor="Cross"
     Opacity="0.3"
     ResizeMode="NoResize"
     ShowInTaskbar="False"
-    WindowState="Maximized"
+    SourceInitialized="SelectionAreaWindow_OnSourceInitialized"
+    WindowStartupLocation="Manual"
     WindowStyle="None"
     mc:Ignorable="d">
     <Grid
@@ -27,8 +29,8 @@
         <Canvas>
             <Rectangle
                 x:Name="selectionBox"
-                Stroke="Black"
-                StrokeThickness="1"
+                Stroke="#6C5CF6"
+                StrokeThickness="2"
                 Visibility="Collapsed" />
         </Canvas>
     </Grid>

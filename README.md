@@ -38,7 +38,7 @@ Version 1.1.0 moves DeepL and Yandex onto their official APIs, so both now need 
 
 - **Integrated modern OCR engines**: Windows OCR (recommended), EasyOCR
 
-- **Available translators**: Google Translate (works out of the box), DeepL (needs a free API key), Yandex Translate (needs a Yandex Cloud API key).
+- **Available translators**: Google Translate (works out of the box), DeepL (needs a free API key), Yandex Translate (needs a Yandex Cloud API key), or your own local AI model.
 
 - **Supported recognition languages**: English, Russian, Japanese, Chinese (Simplified), Korean.
 
@@ -60,11 +60,12 @@ Version 1.1.0 moves DeepL and Yandex onto their official APIs, so both now need 
 
 ![Preview](https://github.com/ramjke/Translumo/blob/7f4a73ffba0e5a0090ea0bfc3d72acb99832a0f4/docs/preview-EN.gif)
 
-1. Open the Settings (**Alt+G**)
-2. Select languages: source language for OCR and translation language
-3. Select text recognition engines (see Usage Tips for recommended modes)
-4. Define the capture area: press **Alt+Q** and select an area on the screen
-5. Run translation (press **~**)
+1. Start Translumo. The settings window opens; after you close it, the app keeps running in the system tray
+2. Select languages: the one to translate from and the one to translate to
+3. Press **Ctrl+Alt+T** to translate the whole screen, or **Ctrl+Q** to select a region and translate only it
+4. Click anywhere (or press **Esc**) to close the translation
+
+**Alt+G** opens the settings again. All shortcuts can be changed there. Text recognition engines, text size, speech and interface language are under **More settings**.
 
 ### Which OCR Engine to Use
 
@@ -72,37 +73,43 @@ Version 1.1.0 moves DeepL and Yandex onto their official APIs, so both now need 
 
 EasyOCR is worth turning on when the text uses an unusual font or sits on a busy background — it copes with that noticeably better. In exchange it is slower and needs an Nvidia GPU.
 
-### Select Minimum Capture Area
-Reducing the capture area decreases the chance of picking up random letters from the background. Larger frames take longer to process.
+### Select a Minimal Region
+A smaller region decreases the chance of picking up random letters from the background. Larger frames take longer to process.
+
+### Use a Local AI Model
+Translumo can translate with any server that has an OpenAI-compatible API, such as Ollama, LM Studio or llama.cpp. Select **Translation engine -> Local AI model** and fill in:
+
+- **Server address**: the base address of the API, for example `http://127.0.0.1:11434/v1` for Ollama
+- **Model**: the model name as the server knows it
+- **API key**: only if your server requires one
+
+**Test connection** checks these values. With **Use Google as a backup** turned on, the text is sent to Google Translate whenever the local model fails; turn it off to keep all text on your computer.
 
 ### Set Up the DeepL API Key
-DeepL works through its official API, so it needs a key. Create one for free at [deepl.com/pro-api](https://www.deepl.com/pro-api) — the free plan covers 500,000 characters per month — then paste it into **Languages -> DeepL API key**. The field only appears when DeepL is selected as the translator. Both free and paid keys work; Translumo picks the right endpoint automatically.
+DeepL works through its official API, so it needs a key. Create one for free at [deepl.com/pro-api](https://www.deepl.com/pro-api) — the free plan covers 500,000 characters per month — then paste it into **DeepL API key** in the settings. The field only appears when DeepL is selected as the translator. Both free and paid keys work; Translumo picks the right endpoint automatically.
 
 ### Set Up the Yandex API Key
-Yandex Translate also works through its official API. Create an API key in the [Yandex Cloud console](https://yandex.cloud/en/docs/iam/operations/api-key/create) for a service account with the `ai.translate.user` role, then paste it into **Languages -> Yandex API key**. The field only appears when Yandex is selected as the translator.
+Yandex Translate also works through its official API. Create an API key in the [Yandex Cloud console](https://yandex.cloud/en/docs/iam/operations/api-key/create) for a service account with the `ai.translate.user` role, then paste it into **Yandex API key** in the settings. The field only appears when Yandex is selected as the translator.
 
 ### Use Borderless or Windowed Modes in Games (Not Fullscreen)
-These modes are required for correct translation overlay display. If your game does not support them, use tools like [Borderless Gaming](https://github.com/Codeusa/Borderless-Gaming).
+These modes are required to show the translation over the game. If your game does not support them, use tools like [Borderless Gaming](https://github.com/Codeusa/Borderless-Gaming).
 
 ## FAQ
 
 **Q: I get "Failed to capture screen" or nothing happens after translation starts**  
 A: Ensure the target window is active. Restart Translumo or reopen the target window if needed.
 
-**Q: Borderless/windowed mode is set, but the translation window is under the game**  
-A: With the game running and focused, press the hotkey (**Alt+T** by default) to hide and show the translation window.
-
 **Q: EasyOCR package download failed**  
 A: Try reinstalling while connected to a VPN.
 
 **Q: DeepL does not translate**  
-A: Check the API key in **Languages -> DeepL API key**. "The API key was rejected" means the key is wrong or expired; "translation quota exceeded" means the monthly character limit for that key is used up.
+A: Check **DeepL API key** in the settings. "The API key was rejected" means the key is wrong or expired; "translation quota exceeded" means the monthly character limit for that key is used up.
 
 **Q: Yandex does not translate**  
-A: Check the API key in **Languages -> Yandex API key**. "The API key was rejected" means the key is wrong; "no access to the translate service" means the service account is missing the `ai.translate.user` role.
+A: Check **Yandex API key** in the settings. "The API key was rejected" means the key is wrong; "no access to the translate service" means the service account is missing the `ai.translate.user` role.
 
 **Q: Hotkeys don't work**  
-A: Other applications may be intercepting hotkeys.
+A: Another application may already use the same shortcut; the settings show a warning next to it. Choose another one there.
 
 ## Build
 
