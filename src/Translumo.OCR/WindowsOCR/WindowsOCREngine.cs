@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Globalization;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
@@ -21,13 +19,10 @@ namespace Translumo.OCR.WindowsOCR
         protected readonly OcrEngine MsEngine;
         protected readonly LanguageDescriptor LanguageDescriptor;
 
-        protected ImageFormat ImgFormat;
-
         public WindowsOCREngine(LanguageDescriptor languageDescriptor)
         {
             LanguageDescriptor = languageDescriptor;
             MsEngine = OcrEngine.TryCreateFromLanguage(new Language(LanguageDescriptor.Code));
-            ImgFormat = ImageFormat.Tiff;
         }
 
         public string[] GetTextLines(byte[] image)
@@ -35,16 +30,12 @@ namespace Translumo.OCR.WindowsOCR
             if (MsEngine == null) 
                 return [];
 
-            using var stream = new MemoryStream(image);
-            Bitmap bitmap = PreProcess(new Bitmap(stream));
-
-            SoftwareBitmap softwareBitmap;
-            using (var randStream = new InMemoryRandomAccessStream())
-            {
-                bitmap.Save(randStream.AsStream(), ImgFormat);
-                var decoder = BitmapDecoder.CreateAsync(randStream).AsTask().Result;
-                softwareBitmap = decoder.GetSoftwareBitmapAsync().AsTask().Result;
-            }
+            // Native stream: decoder does many small reads, which are slow through a managed stream wrapper
+            using var randStream = new InMemoryRandomAccessStream();
+            randStream.WriteAsync(PreProcess(image).AsBuffer()).AsTask().Wait();
+            randStream.Seek(0);
+            var decoder = BitmapDecoder.CreateAsync(randStream).AsTask().Result;
+            using var softwareBitmap = decoder.GetSoftwareBitmapAsync().AsTask().Result;
 
             OcrResult result = MsEngine.RecognizeAsync(softwareBitmap).AsTask().Result;
 
@@ -53,9 +44,9 @@ namespace Translumo.OCR.WindowsOCR
                 .ToArray();
         }
 
-        protected virtual Bitmap PreProcess(Bitmap bitmap)
+        protected virtual byte[] PreProcess(byte[] image)
         {
-            return bitmap;
+            return image;
         }
     }
 }

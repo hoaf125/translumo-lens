@@ -52,6 +52,9 @@ namespace Translumo.Processing
 
         private long _lastTranslatedTextTicks;
 
+        // Engines whose failure has been already shown, guarded by _obj
+        private readonly HashSet<Type> _reportedFailedEngines = new HashSet<Type>();
+
         private const float MIN_SCORE_THRESHOLD = 2.1f;
         
         public TranslationProcessingService(ICapturerFactory capturerFactory, IChatTextMediator chatTextMediator, OcrEnginesFactory ocrEnginesFactory,
@@ -127,9 +130,10 @@ namespace Translumo.Processing
             IOCREngine[] appliedEngines = null;
             IOCREngine primaryOcr = null;
             IOCREngine[] otherOcr = null;
-            Task<TextDetectionResult>[] detectedResults = null;
             var activeTranslationTasks = new List<Task>();
             Mat cachedImg = null;
+            byte[] lastScreenshot = null;
+            bool lastScreenshotHasText = false;
             Guid iterationId;
             IterationType lastIterationType = IterationType.None;
             bool sequentialText = false;
@@ -165,7 +169,8 @@ namespace Translumo.Processing
                     otherOcr = primaryOcr == null
                         ? Array.Empty<IOCREngine>()
                         : actualEngines.Except(new[] { primaryOcr }).ToArray();
-                    detectedResults = new Task<TextDetectionResult>[otherOcr.Length + 1];
+                    lastScreenshot = null;
+                    _reportedFailedEngines.Clear();
                     cachedImg?.Dispose();
                     cachedImg = null;
                 }
@@ -223,8 +228,22 @@ namespace Translumo.Processing
                         }
 
                         byte[] screenshot = _capturer.CaptureScreen();
-                        var primaryDetected = _textProvider.GetText(primaryOcr, screenshot);
                         lastIterationType = IterationType.Short;
+                        // The same image gives the same (already handled) text, unless its repeated check is requested
+                        if (!sequentialText && lastScreenshot != null && screenshot.AsSpan().SequenceEqual(lastScreenshot))
+                        {
+                            // Cache has to expire when text is not on the screen, to translate it again if it reappears
+                            if (lastScreenshotHasText)
+                            {
+                                _textResultCacheService.KeepAlive();
+                            }
+
+                            continue;
+                        }
+
+                        var primaryDetected = _textProvider.GetText(primaryOcr, screenshot);
+                        lastScreenshot = screenshot;
+                        lastScreenshotHasText = primaryDetected.ValidityScore != 0;
                         if (primaryDetected.ValidityScore == 0 || _textResultCacheService.IsCached(primaryDetected.Text, sequentialText))
                         {
                             continue;
@@ -244,16 +263,13 @@ namespace Translumo.Processing
                             }
                         }
 
-                        for (var i = 0; i < otherOcr.Length; i++)
-                        {
-                            detectedResults[i] = _textProvider.GetTextAsync(otherOcr[i], screenshot);
-                        }
-
-                        detectedResults[^1] = Task.FromResult(primaryDetected);
+                        var detectionTasks = otherOcr
+                            .Select(engine => _textProvider.GetTextAsync(engine, screenshot))
+                            .Append(Task.FromResult(primaryDetected))
+                            .ToArray();
                         lastIterationType = IterationType.Full;
-                        Task.WaitAll(detectedResults);
 
-                        TextDetectionResult bestDetected = GetBestDetectionResult(detectedResults, 3);
+                        TextDetectionResult bestDetected = GetBestDetectionResult(WaitDetectionResults(detectionTasks), 3);
                         if (bestDetected.ValidityScore <= MIN_SCORE_THRESHOLD)
                         {
                             sequentialText = false;
@@ -290,14 +306,14 @@ namespace Translumo.Processing
                 {
                     _chatTextMediator.SendText(ex.Message, false);
                 }
-                catch (AggregateException ex) when (ex.InnerException is TextDetectionException innerEx)
+                catch (TextDetectionException ex)
                 {
-                    _chatTextMediator.SendText($"Text detection is failed ({innerEx.SourceOCREngineType.Name})", false);
-                    _logger.LogError(ex, $"Unexpected error during text detection ({innerEx.SourceOCREngineType})");
+                    lastIterationType = IterationType.Short;
+                    ReportDetectionFailure(ex);
                 }
                 catch (Exception ex)
                 {
-                    _chatTextMediator.SendText($"{_translator.GetType().Name} failed: {ex.Message}. Try to change translator, use a proxy or switch VPN location.", false);
+                    _chatTextMediator.SendText($"{_translator.GetType().Name} failed: {ex.Message}. Try to change translator or switch VPN location.", false);
                     _logger.LogError(ex, $"Processing iteration failed due to unknown error");
                 }
             }
@@ -333,8 +349,7 @@ namespace Translumo.Processing
                     }
 
                     // TODO: sometimes one of task (win tts) is not complete long time and translation is not working
-                    Task.WaitAll(taskResults);
-                    TextDetectionResult bestDetected = GetBestDetectionResult(taskResults, 3);
+                    TextDetectionResult bestDetected = GetBestDetectionResult(WaitDetectionResults(taskResults), 3);
                     translationTask = TranslateTextAsync(bestDetected.Text, Guid.NewGuid());
                 }
 
@@ -345,14 +360,13 @@ namespace Translumo.Processing
                 _chatTextMediator.SendText($"Failed to capture screen ({ex.Message})", false);
                 _logger.LogError(ex, $"Screen capture failed (code: {ex.ErrorCode})");
             }
-            catch (AggregateException ex) when (ex.InnerException is TextDetectionException innerEx)
+            catch (TextDetectionException ex)
             {
-                _chatTextMediator.SendText($"Text detection is failed ({innerEx.SourceOCREngineType.Name})", false);
-                _logger.LogError(ex, $"Unexpected error during text detection ({innerEx.SourceOCREngineType})");
+                ReportDetectionFailure(ex, always: true);
             }
             catch (Exception ex)
             {
-                _chatTextMediator.SendText($"{_translator.GetType().Name} failed: {ex.Message}. Try to change translator, use a proxy or switch VPN location.", false);
+                _chatTextMediator.SendText($"{_translator.GetType().Name} failed: {ex.Message}. Try to change translator or switch VPN location.", false);
                 _logger.LogError(ex, $"Processing iteration failed due to unknown error");
             }
         }
@@ -398,13 +412,56 @@ namespace Translumo.Processing
             }
         }
 
-        private TextDetectionResult GetBestDetectionResult(Task<TextDetectionResult>[] results, int minCountSameResults)
+        /// <summary>
+        /// Waits for all engines and returns results of those that succeeded, so one broken engine doesn't affect the others
+        /// </summary>
+        private TextDetectionResult[] WaitDetectionResults(Task<TextDetectionResult>[] detectionTasks)
+        {
+            try
+            {
+                Task.WaitAll(detectionTasks);
+            }
+            catch (AggregateException ex)
+            {
+                var failures = ex.InnerExceptions.OfType<TextDetectionException>().ToArray();
+                if (failures.Length == detectionTasks.Length)
+                {
+                    throw failures[0];
+                }
+
+                foreach (var failure in failures)
+                {
+                    ReportDetectionFailure(failure);
+                }
+            }
+
+            return detectionTasks
+                .Where(task => task.IsCompletedSuccessfully)
+                .Select(task => task.Result)
+                .ToArray();
+        }
+
+        private void ReportDetectionFailure(TextDetectionException ex, bool always = false)
+        {
+            lock (_obj)
+            {
+                if (!_reportedFailedEngines.Add(ex.SourceOCREngineType) && !always)
+                {
+                    return;
+                }
+            }
+
+            _chatTextMediator.SendText($"Text detection is failed ({ex.SourceOCREngineType.Name}). Turn this engine off and on in the settings to check its installation", false);
+            _logger.LogError(ex, $"Unexpected error during text detection ({ex.SourceOCREngineType})");
+        }
+
+        private TextDetectionResult GetBestDetectionResult(TextDetectionResult[] results, int minCountSameResults)
         {
             var maxScoreIndex = 0;
             for (var i = 0; i < results.Length; i++)
             {
-                maxScoreIndex = results[maxScoreIndex].Result.CompareTo(results[i].Result) > 0 ? maxScoreIndex : i;
-                if (i > results.Length - minCountSameResults || results[i].Result.ValidityScore == 0)
+                maxScoreIndex = results[maxScoreIndex].CompareTo(results[i]) > 0 ? maxScoreIndex : i;
+                if (i > results.Length - minCountSameResults || results[i].ValidityScore == 0)
                 {
                     continue;
                 }
@@ -413,10 +470,10 @@ namespace Translumo.Processing
                 var inRowIndex = i;
                 for (var j = i + 1; j < results.Length; j++)
                 {
-                    if (results[i].Result.ValidatedText == results[j].Result.ValidatedText)
+                    if (results[i].ValidatedText == results[j].ValidatedText)
                     {
                         intRowCount++;
-                        inRowIndex = results[inRowIndex].Result.SourceEngine.Confidence > results[j].Result.SourceEngine.Confidence
+                        inRowIndex = results[inRowIndex].SourceEngine.Confidence > results[j].SourceEngine.Confidence
                             ? inRowIndex
                             : j;
                     }
@@ -424,12 +481,12 @@ namespace Translumo.Processing
                 //If array contains multiple (=minCountSameResults) same results, consider it as the best
                 if (intRowCount >= minCountSameResults)
                 {
-                    results[inRowIndex].Result.ValidityScore = float.MaxValue;
-                    return results[inRowIndex].Result;
+                    results[inRowIndex].ValidityScore = float.MaxValue;
+                    return results[inRowIndex];
                 }
             }
 
-            return results[maxScoreIndex].Result;
+            return results[maxScoreIndex];
         }
 
         private void TranslationConfigurationOnPropertyChanged(object sender, PropertyChangedEventArgs e)

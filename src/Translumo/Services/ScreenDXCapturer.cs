@@ -2,7 +2,6 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Threading;
-using SharpDX;
 using SharpDX.Direct3D11;
 using SharpDX.DXGI;
 using Translumo.Configuration;
@@ -31,6 +30,11 @@ namespace Translumo.Services
         private int _height;
 
         private bool _initialized = false;
+
+        // _screenTexture holds a complete desktop image
+        private bool _hasFrame;
+        private byte[] _lastScreenshot;
+        private Rectangle _lastArea;
 
         private readonly ScreenCaptureConfiguration _configuration;
 
@@ -130,59 +134,34 @@ namespace Translumo.Services
             _output = null;
             _output1?.Dispose();
             _output1 = null;
+            _factory?.Dispose();
+            _factory = null;
 
+            _hasFrame = false;
+            _lastScreenshot = null;
             _initialized = false;
         }
 
         private byte[] MakeScreenshotInternal(RectangleF captureArea, int curAttempt)
         {
-            SharpDX.DXGI.Resource screenResource = null;
-            OutputDuplicateFrameInformation duplicateFrameInformation;
-
             try
             {
-                // Try to get duplicated frame within given time is ms
-                var resultAcquire =
-                    _duplicatedOutput.TryAcquireNextFrame(100, out duplicateFrameInformation, out screenResource);
-                if (!resultAcquire.Success)
+                var area = Rectangle.Intersect(Rectangle.Round(captureArea), new Rectangle(0, 0, _width, _height));
+                if (area.IsEmpty)
                 {
-                    throw new CaptureException("Failed to acquire frame", resultAcquire.Code);
+                    throw new CaptureException("Capture area is outside of the captured screen");
                 }
 
-                // copy resource into memory that can be accessed by the CPU
-                using (var screenTexture2D = screenResource.QueryInterface<Texture2D>())
-                    _device.ImmediateContext.CopyResource(screenTexture2D, _screenTexture);
-
-                // Get the desktop capture texture
-                var mapSource = _device.ImmediateContext.MapSubresource(_screenTexture, 0, MapMode.Read,
-                    SharpDX.Direct3D11.MapFlags.None);
-                
-                // Create Drawing.Bitmap
-                using (var bitmap = new Bitmap(_width, _height, PixelFormat.Format32bppArgb))
+                var frameUpdated = TryUpdateFrame();
+                if (!frameUpdated && _lastScreenshot != null && area == _lastArea)
                 {
-                    var boundsRect = new Rectangle(0, 0, _width, _height);
-
-                    // Copy pixels from screen capture Texture to GDI bitmap
-                    var mapDest = bitmap.LockBits(boundsRect, ImageLockMode.WriteOnly, bitmap.PixelFormat);
-                    var sourcePtr = mapSource.DataPointer;
-                    var destPtr = mapDest.Scan0;
-                    for (int y = 0; y < _height; y++)
-                    {
-                        // Copy a single line 
-                        Utilities.CopyMemory(destPtr, sourcePtr, _width * 4);
-
-                        // Advance pointers
-                        sourcePtr = IntPtr.Add(sourcePtr, mapSource.RowPitch);
-                        destPtr = IntPtr.Add(destPtr, mapDest.Stride);
-                    }
-
-                    // Release source and dest locks
-                    bitmap.UnlockBits(mapDest);
-                    _device.ImmediateContext.UnmapSubresource(_screenTexture, 0);
-
-                    return bitmap.Clone(captureArea, bitmap.PixelFormat)
-                        .ToBytes(ImageFormat.Tiff);
+                    return _lastScreenshot;
                 }
+
+                _lastScreenshot = ReadScreenshot(area);
+                _lastArea = area;
+
+                return _lastScreenshot;
             }
             catch (Exception)
             {
@@ -195,14 +174,70 @@ namespace Translumo.Services
 
                 return MakeScreenshotInternal(captureArea, ++curAttempt);
             }
+        }
+
+        /// <summary>
+        /// Copies the latest desktop image to <see cref="_screenTexture"/>
+        /// </summary>
+        /// <returns>False if desktop image has not changed since the last call</returns>
+        private bool TryUpdateFrame()
+        {
+            // Frames are produced only when something changes on the screen, so there is nothing to wait for if we already have one
+            var timeoutMs = _hasFrame ? 0 : 100;
+            var resultAcquire = _duplicatedOutput.TryAcquireNextFrame(timeoutMs, out var frameInformation, out var screenResource);
+            if (_hasFrame && resultAcquire == SharpDX.DXGI.ResultCode.WaitTimeout)
+            {
+                return false;
+            }
+
+            if (!resultAcquire.Success)
+            {
+                throw new CaptureException("Failed to acquire frame", resultAcquire.Code);
+            }
+
+            try
+            {
+                // Zero present time means that only mouse pointer has been updated
+                var imagePresented = frameInformation.LastPresentTime != 0;
+                if (_hasFrame && !imagePresented)
+                {
+                    return false;
+                }
+
+                using (var screenTexture2D = screenResource.QueryInterface<Texture2D>())
+                {
+                    _device.ImmediateContext.CopyResource(screenTexture2D, _screenTexture);
+                }
+
+                _hasFrame = imagePresented;
+
+                return true;
+            }
             finally
             {
-                try
+                screenResource?.Dispose();
+                _duplicatedOutput.ReleaseFrame();
+            }
+        }
+
+        private byte[] ReadScreenshot(Rectangle area)
+        {
+            var mapSource = _device.ImmediateContext.MapSubresource(_screenTexture, 0, MapMode.Read,
+                SharpDX.Direct3D11.MapFlags.None);
+            try
+            {
+                const int BYTES_PER_PIXEL = 4;
+                var areaPtr = IntPtr.Add(mapSource.DataPointer, area.Y * mapSource.RowPitch + area.X * BYTES_PER_PIXEL);
+
+                // Bitmap is a view over the mapped memory, only the captured area is read
+                using (var bitmap = new Bitmap(area.Width, area.Height, mapSource.RowPitch, PixelFormat.Format32bppArgb, areaPtr))
                 {
-                    screenResource?.Dispose();
-                    _duplicatedOutput.ReleaseFrame();
+                    return bitmap.ToBytes(ImageFormat.Tiff);
                 }
-                catch { }
+            }
+            finally
+            {
+                _device.ImmediateContext.UnmapSubresource(_screenTexture, 0);
             }
         }
     }

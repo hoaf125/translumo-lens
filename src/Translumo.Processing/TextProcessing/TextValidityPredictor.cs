@@ -37,45 +37,43 @@ namespace Translumo.Processing.TextProcessing
         private readonly ILogger _logger;
         private readonly ManualResetEvent _sync = new ManualResetEvent(false);
 
-        private IReadOnlyDictionary<string, string> _replacers = new Dictionary<string, string>()
+        private static readonly IReadOnlyDictionary<char, string> _replacers = new Dictionary<char, string>()
         {
-            { "，", "," },
-            { " 、", "," },
-            { "！", "!" },
-            { "？", "?" },
-            { "；", ";" },
-            { "：", ":" },
-            { "（", "(" },
-            { "）", ")" },
-            { "［", "[" },
-            { "］", "]" },
-            { "【", "[" },
-            { "】", "]" },
-            { "、", "," },
-            { "…", "..." },
-            { "⸺", "-" },
-            { "．", ". " },
-            { "♪", "" },
-            { "〟", "\"" },
-            { "〝", "\"" },
-            { "”", "\"" },
-            { "“", "\"" },
-            { "・・・", "..." },
-            { "‥", ".." },
-            { "`", "'" },
-            { "—", "-" },
-            { "′", "'" },
+            { '，', "," },
+            { '！', "!" },
+            { '？', "?" },
+            { '；', ";" },
+            { '：', ":" },
+            { '（', "(" },
+            { '）', ")" },
+            { '［', "[" },
+            { '］', "]" },
+            { '【', "[" },
+            { '】', "]" },
+            { '、', "," },
+            { '…', "..." },
+            { '⸺', "-" },
+            { '．', ". " },
+            { '♪', "" },
+            { '〟', "\"" },
+            { '〝', "\"" },
+            { '”', "\"" },
+            { '“', "\"" },
+            { '‥', ".." },
+            { '`', "'" },
+            { '—', "-" },
+            { '′', "'" },
 
-            { "０", "0" },
-            { "１", "1" },
-            { "２", "2" },
-            { "３", "3" },
-            { "４", "4" },
-            { "５", "5" },
-            { "６", "6" },
-            { "７", "7" },
-            { "８", "8" },
-            { "９", "9" },
+            { '０', "0" },
+            { '１', "1" },
+            { '２', "2" },
+            { '３', "3" },
+            { '４', "4" },
+            { '５', "5" },
+            { '６', "6" },
+            { '７', "7" },
+            { '８', "8" },
+            { '９', "9" },
         };
 
         public TextValidityPredictor(IPredictor<InputTextPrediction, OutputTextPrediction> validityPredictor, LanguageService languageService, 
@@ -178,12 +176,14 @@ namespace Translumo.Processing.TextProcessing
 
         private string NormalizeString(string str)
         {
+            str = str.Replace("・・・", "...").Replace(" 、", ",");
+
             var strBuilder = new StringBuilder(str.Length);
             for (var i = 0; i < str.Length; i++)
             {
-                if (_replacers.ContainsKey(str[i].ToString()))
+                if (_replacers.TryGetValue(str[i], out var replacement))
                 {
-                    strBuilder.Append(_replacers[str[i].ToString()]);
+                    strBuilder.Append(replacement);
                 }
                 else
                 {

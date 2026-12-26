@@ -1,9 +1,4 @@
-﻿using System.Drawing;
-using System.Drawing.Imaging;
-using OpenCvSharp;
-using OpenCvSharp.Extensions;
-using Translumo.Infrastructure.Language;
-using Size = OpenCvSharp.Size;
+﻿using Translumo.Infrastructure.Language;
 
 namespace Translumo.OCR.WindowsOCR
 {
@@ -14,20 +9,13 @@ namespace Translumo.OCR.WindowsOCR
 
         public WinOCREngineWithPreprocess(LanguageDescriptor languageDescriptor) : base(languageDescriptor)
         {
-            base.ImgFormat = ImageFormat.Bmp;
         }
 
-        protected override Bitmap PreProcess(Bitmap bitmap)
+        protected override byte[] PreProcess(byte[] image)
         {
-            using (var src = bitmap.ToMat())
-            {
-                var kernel = Cv2.GetStructuringElement(MorphShapes.Rect, new Size(1, 1));
-                Cv2.CvtColor(src, src, ColorConversionCodes.BGR2GRAY);
-                Cv2.Threshold(src, src, 150, 255, ThresholdTypes.Binary);
-                Cv2.MorphologyEx(src, src, MorphTypes.Open, kernel);
+            using var grayScale = ImageHelper.ToGrayScale(image);
 
-                return src.ToBitmap();
-            }
+            return grayScale.ToBytes(".bmp");
         }
     }
 }

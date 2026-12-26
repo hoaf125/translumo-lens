@@ -15,7 +15,8 @@ dotnet build Translumo.sln
 - Build the solution, not `Translumo.csproj`: the pre-build step locates `binaries_extract.bat` through `$(SolutionDir)`.
 - Use `-p:`, not `/p:`; Git Bash rewrites the latter.
 - OCR scoring and EasyOCR need the downloaded `models/` and `python/` folders beside the exe, so a skipped-download build compiles but cannot translate.
-- `binaries_extract.bat` retries failed downloads forever. If a full build hangs, check the network.
+- `binaries_extract.bat` writes `components_<version>.installed` to the output folder once everything is extracted. Delete that file to repeat the extraction. The archive is cached as `components.zip` in the repo root.
+- `mytranslumo.bat` runs the Debug build, building first if needed; `mytranslumo.bat build` forces a rebuild.
 - There are no automated tests. Verify by building and, for behaviour changes, running the app.
 - The app refuses to start from a path containing non-ASCII characters.
 - Logs go to `Logs/log.txt` (warnings and up) under the working directory; Debug builds also write `Logs/trace.txt`. Serilog adds the date to file names.
@@ -34,9 +35,9 @@ dotnet build Translumo.sln
 
 `TranslationProcessingService.TranslateInternal` runs on a background thread:
 
-1. Capture the screen (DirectX, falling back to BitBlt; one-off translation prefers BitBlt).
+1. Capture the screen (DirectX, falling back to BitBlt; one-off translation prefers BitBlt). If the image is unchanged, skip the rest; the text cache is kept alive only while the image contains text, so a line that disappears and returns is translated again.
 2. Run only the engine with the highest `PrimaryPriority`. Stop here if the text is invalid or cached.
-3. Run the remaining engines in parallel on the same screenshot.
+3. Run the remaining engines in parallel on the same screenshot. A failing engine is reported once and ignored.
 4. Pick the highest ML validity score; three or more identical results win outright.
 5. Drop near-duplicates by fuzzy matching (`TextResultCacheService`).
 6. Translate (at most 4 tasks at once), then send to the overlay and TTS.

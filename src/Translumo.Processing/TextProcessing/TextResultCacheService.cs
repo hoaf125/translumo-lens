@@ -39,6 +39,20 @@ namespace Translumo.Processing.TextProcessing
             _cachedTextsCurrentIteration = new List<KeyValuePair<string, float>>(CACHE_DEF_CAPACITY);
         }
 
+        /// <summary>
+        /// Prolongs lifetime of cached texts, used when the screen still shows the same image
+        /// </summary>
+        public void KeepAlive()
+        {
+            lock (_cacheLock)
+            {
+                if (_cachedDateTime.HasValue)
+                {
+                    _cachedDateTime = DateTime.UtcNow;
+                }
+            }
+        }
+
         public bool IsCached(string text, bool isSequentialText)
         {
             lock (_cacheLock)
