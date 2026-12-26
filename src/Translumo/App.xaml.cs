@@ -203,6 +203,7 @@ namespace Translumo
             services.AddSingleton<IControllerInputProvider, ControllerInputProvider>();
             services.AddSingleton<ObservablePipe<Keystroke>>(new ObservablePipe<Keystroke>(Application.Current.Dispatcher));
             services.AddSingleton<UpdateManager>();
+            services.AddSingleton<IdleMemoryTrimmer>();
             services.AddSingleton<IReleasesClient, GithubApiClient>(provider => new GithubApiClient("hoaf125", "translumo-lens"));
             services.AddSingleton<ICapturerFactory, ScreenCapturerFactory>();
             services.AddSingleton<PythonEngineWrapper>();

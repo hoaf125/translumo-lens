@@ -36,6 +36,7 @@ dotnet build Translumo.sln
 The app has no main window: `ShutdownMode` is `OnExplicitShutdown` and only one instance runs (`SingleInstance`; a second start opens the settings of the first).
 
 - `AppController` connects the tray icon and hotkeys with actions and opens the settings. `--background` starts without the settings window (used by launch at startup).
+- `IdleMemoryTrimmer` returns memory to Windows when the app is idle, because EasyOCR holds about 1 GB and rarely uses most of it. This lowers the memory in Task Manager, not the committed memory.
 - `CaptureTranslationService` runs one translation: close own windows, capture, show `TranslationPopupWindow` with "Translating...", then its result or error. The popup must appear only after the capture (`onCaptured`), otherwise it gets captured itself. It covers all monitors with an almost transparent window, so a click anywhere closes it and cancels the translation.
 - If `ChatWindowConfiguration.KeepRegionResult` is on (off by default), a region is shown in `RegionResultWindow` instead: original and translated text, closed only by the user or the next translation. The original can be edited and translated again without a new capture. Both windows implement `ICaptureResultWindow`.
 - `CaptureTranslationService.CopyRegion` captures a region, puts it on the clipboard as PNG and DIB (`CopyToClipboardAsync`), then opens it in `ImageEditorWindow`. Don't use `Clipboard.SetImage`: some apps can't read its formats.

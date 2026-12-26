@@ -20,17 +20,19 @@ namespace Translumo.Services
         private readonly CaptureTranslationService _captureTranslation;
         private readonly DialogService _dialogService;
         private readonly UpdateManager _updateManager;
+        private readonly IdleMemoryTrimmer _memoryTrimmer;
         private readonly IServiceProvider _serviceProvider;
 
         private TaskbarIcon _trayIcon;
         private bool _hasUpdates;
 
         public AppController(CaptureTranslationService captureTranslation, HotKeysServiceManager hotKeysManager, DialogService dialogService,
-            UpdateManager updateManager, IServiceProvider serviceProvider)
+            UpdateManager updateManager, IdleMemoryTrimmer memoryTrimmer, IServiceProvider serviceProvider)
         {
             _captureTranslation = captureTranslation;
             _dialogService = dialogService;
             _updateManager = updateManager;
+            _memoryTrimmer = memoryTrimmer;
             _serviceProvider = serviceProvider;
 
             hotKeysManager.TranslateScreenKeyPressed += (_, _) => _captureTranslation.TranslateScreen();
@@ -47,6 +49,7 @@ namespace Translumo.Services
                 ShowSettings();
             }
 
+            _memoryTrimmer.Start();
             _hasUpdates = await _updateManager.CheckNewVersionAsync();
         }
 
