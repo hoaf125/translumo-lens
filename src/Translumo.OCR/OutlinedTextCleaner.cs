@@ -24,10 +24,17 @@ namespace Translumo.OCR
         // Ordinary text is below 0.2, outlined is above 0.45
         private const double MIN_LETTERS_TO_OUTLINE = 0.35;
 
-        /// <returns>PNG image or null if there is no such text</returns>
-        public static byte[] TryClean(byte[] image)
+        /// <returns>Null if there is no such text</returns>
+        public static CleanedText TryClean(byte[] image)
         {
             using var gray = Cv2.ImDecode(image, ImreadModes.Grayscale);
+            using var text = TryCleanNested(gray) ?? OutlinedLettersExtractor.TryExtract(gray);
+
+            return text == null ? null : TextStraightener.Straighten(text);
+        }
+
+        private static Mat TryCleanNested(Mat gray)
+        {
             using var binary = new Mat();
             // Border makes sure that the background is a single area around the text
             Cv2.CopyMakeBorder(gray, binary, 2, 2, 2, 2, BorderTypes.Replicate);
@@ -89,13 +96,13 @@ namespace Translumo.OCR
                 return null;
             }
 
-            using var result = new Mat(binary.Size(), MatType.CV_8UC1, Scalar.White);
+            var result = new Mat(binary.Size(), MatType.CV_8UC1, Scalar.White);
             foreach (var (area, holes) in areasToDraw)
             {
                 FillArea(result, contours, area, holes, Scalar.Black, Scalar.White);
             }
 
-            return result.ToBytes(".png");
+            return result;
         }
 
         private static bool IsFrame(Point[] contour, Mat image)

@@ -351,8 +351,8 @@ namespace Translumo.Processing
 
                 // TODO: sometimes one of task (win tts) is not complete long time and translation is not working
                 var detectionTasks = engines.Select(engine => _textProvider.GetTextAsync(engine, screenshot, keepLineBreaks)).ToList();
-                var cleanedScreenshot = OutlinedTextCleaner.TryClean(screenshot);
-                if (cleanedScreenshot != null)
+                var cleanedText = OutlinedTextCleaner.TryClean(screenshot);
+                if (cleanedText != null)
                 {
                     // The original is kept too, because it can be read better when the outline is thin.
                     // The cleaned image is already black and white, there is nothing to preprocess.
@@ -360,7 +360,7 @@ namespace Translumo.Processing
                     detectionTasks.AddRange(engines
                         .Zip(detectionTasks.ToArray())
                         .Where(pair => pair.First is not WinOCREngineWithPreprocess)
-                        .Select(pair => pair.Second.ContinueWith(_ => _textProvider.GetText(pair.First, cleanedScreenshot, keepLineBreaks), TaskScheduler.Default)));
+                        .Select(pair => pair.Second.ContinueWith(_ => _textProvider.GetText(pair.First, cleanedText.Image, keepLineBreaks, cleanedText.IsOnlyCapitals), TaskScheduler.Default)));
                 }
 
                 return GetMostCompleteResult(WaitDetectionResults(detectionTasks.ToArray())).Text;

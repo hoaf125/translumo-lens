@@ -10,5 +10,10 @@ namespace Translumo.OCR
         Languages DetectionLanguage { get; }
 
         string[] GetTextLines(byte[] image);
+
+        /// <summary>
+        /// Capitals are often confused with small letters in handwritten fonts, so engines that support it ignore small ones
+        /// </summary>
+        string[] GetCapitalTextLines(byte[] image) => GetTextLines(image);
     }
 }

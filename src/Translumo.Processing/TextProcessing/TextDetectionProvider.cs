@@ -38,13 +38,19 @@ namespace Translumo.Processing.TextProcessing
         }
 
         /// <param name="keepFormatting">Overrides configured value if specified</param>
-        public virtual TextDetectionResult GetText(IOCREngine ocrEngine, byte[] img, bool? keepFormatting = null)
+        /// <param name="onlyCapitals">The image is known to have no small letters</param>
+        public virtual TextDetectionResult GetText(IOCREngine ocrEngine, byte[] img, bool? keepFormatting = null, bool onlyCapitals = false)
         {
             try
             {
-                var detectedLines = ocrEngine.GetTextLines(img);
+                var detectedLines = onlyCapitals ? ocrEngine.GetCapitalTextLines(img) : ocrEngine.GetTextLines(img);
                 var resultText = PreProcessTextLines(detectedLines);
                 var scorePrediction = _textValidityPredictor.Predict(detectedLines, out var validatedText);
+
+                if (onlyCapitals)
+                {
+                    scorePrediction *= 1 - GetSmallLettersRatio(resultText);
+                }
 
                 return new TextDetectionResult(ocrEngine, _languageDescriptor)
                 {
@@ -62,6 +68,16 @@ namespace Translumo.Processing.TextProcessing
         public virtual Task<TextDetectionResult> GetTextAsync(IOCREngine ocrEngine, byte[] img, bool? keepFormatting = null)
         {
             return Factory.StartNew(() => GetText(ocrEngine, img, keepFormatting));
+        }
+
+        /// <summary>
+        /// Small letters are recognition mistakes if the text has only capitals
+        /// </summary>
+        private static float GetSmallLettersRatio(string text)
+        {
+            var lettersCount = text.Count(char.IsLetter);
+
+            return lettersCount == 0 ? 0 : text.Count(char.IsLower) / (float)lettersCount;
         }
 
         private string PreProcessTextLines(IEnumerable<string> textLines)

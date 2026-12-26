@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -44,7 +45,11 @@ namespace Translumo.OCR.EasyOCR
             Task.Factory.StartNew(EnsureInitialized);
         }
 
-        public string[] GetTextLines(byte[] image)
+        public string[] GetTextLines(byte[] image) => GetTextLines(image, false);
+
+        public string[] GetCapitalTextLines(byte[] image) => GetTextLines(image, true);
+
+        private string[] GetTextLines(byte[] image, bool onlyCapitals)
         {
             Thread.CurrentThread.Priority = ThreadPriority.AboveNormal;
             lock (_obj)
@@ -56,7 +61,11 @@ namespace Translumo.OCR.EasyOCR
 
                 return _pythonEngine.Execute(() =>
                 {
-                    dynamic ocrResult = _reader.readtext(_bytes.Invoke(image.ToPython()), detail: 0, paragraph: true);
+                    // Characters without case are kept too
+                    string allowedChars = onlyCapitals
+                        ? string.Concat(((string)_reader.character).Where(character => character == char.ToUpperInvariant(character)))
+                        : null;
+                    dynamic ocrResult = _reader.readtext(_bytes.Invoke(image.ToPython()), detail: 0, paragraph: true, allowlist: allowedChars);
                     _readerIsUsed = true;
 
                     return (string[])ocrResult;
