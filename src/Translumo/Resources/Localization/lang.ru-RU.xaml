@@ -12,6 +12,7 @@
 
     <!--  Titles  -->
     <system:String x:Key="Str.Title.SettingWindow" xml:space="preserve">Настройки - Translumo</system:String>
+    <system:String x:Key="Str.Title.ImageEditor">Редактор изображений - Translumo</system:String>
 
     <!--  Tray  -->
     <system:String x:Key="Str.Tray.Settings">Настройки</system:String>
@@ -23,6 +24,7 @@
     <system:String x:Key="Str.Popup.RecognitionFailed">Не удалось распознать текст ({0}). Проверьте распознавание текста в настройках.</system:String>
     <system:String x:Key="Str.Popup.CaptureFailed">Не удалось захватить экран: {0}</system:String>
     <system:String x:Key="Str.Popup.CopyFailed">Не удалось скопировать изображение в буфер обмена: {0}</system:String>
+    <system:String x:Key="Str.Popup.EditorFailed">Ошибка редактора изображений, изображение скопировано без изменений: {0}</system:String>
     <system:String x:Key="Str.Popup.NoOcrEngine">Распознавание текста выключено. Включите его в настройках.</system:String>
     <system:String x:Key="Str.Popup.UnexpectedError">Не удалось перевести: {0}</system:String>
     <system:String x:Key="Str.Popup.Original">Оригинал</system:String>
@@ -31,6 +33,19 @@
     <system:String x:Key="Str.Popup.TranslateAgain">Перевести ещё раз (Enter)</system:String>
     <system:String x:Key="Str.Popup.CopyTranslation">Копировать перевод</system:String>
     <system:String x:Key="Str.Popup.Close">Закрыть</system:String>
+    <system:String x:Key="Str.Editor.Arrow">Стрелка</system:String>
+    <system:String x:Key="Str.Editor.Line">Линия</system:String>
+    <system:String x:Key="Str.Editor.Rectangle">Прямоугольник</system:String>
+    <system:String x:Key="Str.Editor.Ellipse">Эллипс</system:String>
+    <system:String x:Key="Str.Editor.Freehand">От руки</system:String>
+    <system:String x:Key="Str.Editor.Blur">Размытие</system:String>
+    <system:String x:Key="Str.Editor.Color">Цвет</system:String>
+    <system:String x:Key="Str.Editor.Undo">Отменить (Ctrl+Z)</system:String>
+    <system:String x:Key="Str.Editor.Redo">Повторить (Ctrl+Y)</system:String>
+    <system:String x:Key="Str.Editor.Copy">Копировать (Ctrl+C)</system:String>
+    <system:String x:Key="Str.Editor.Save">Сохранить (Ctrl+S)</system:String>
+    <system:String x:Key="Str.Editor.SaveFailed">Не удалось сохранить изображение: {0}</system:String>
+    <system:String x:Key="Str.Editor.CloseQuestion">Изменения не скопированы и не сохранены. Всё равно закрыть редактор?</system:String>
     <system:String x:Key="Str.Settings.TranslateScreen">Перевести экран</system:String>
     <system:String x:Key="Str.Settings.Region">Область</system:String>
     <system:String x:Key="Str.Settings.TranslateFrom">Переводить с</system:String>
@@ -47,7 +62,7 @@
     <system:String x:Key="Str.Settings.ScreenShortcut">Клавиши для экрана</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">Клавиши для области</system:String>
     <system:String x:Key="Str.Settings.KeepRegionResult">Не закрывать перевод области, показывать оригинал</system:String>
-    <system:String x:Key="Str.Settings.CopyShortcut">Копировать область как изображение</system:String>
+    <system:String x:Key="Str.Settings.CopyShortcut">Копировать и редактировать область как изображение</system:String>
     <system:String x:Key="Str.Settings.SettingsShortcut">Клавиши для настроек</system:String>
     <system:String x:Key="Str.Settings.EditShortcut">Изменить сочетание</system:String>
     <system:String x:Key="Str.Settings.PressKeys">Нажмите клавиши, Esc — отмена</system:String>

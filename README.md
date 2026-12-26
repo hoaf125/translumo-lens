@@ -67,7 +67,7 @@ Version 1.1.0 moves DeepL and Yandex onto their official APIs, so both now need 
 
 To see the original text next to the translation of a region, turn on **Keep region result, show original text** in the settings (off by default). The result then stays open until you close it, can be moved, and both texts can be selected and copied. If some words were recognized wrong, correct the original text and press **Enter** (**Shift+Enter** adds a line) or the button above it to translate it again. Translating something else replaces it.
 
-To copy a region to the clipboard as an image without translating it, press **Ctrl+Alt+C** and select the region.
+To copy a region to the clipboard as an image without translating it, press **Ctrl+Alt+C** and select the region. The image is copied at once and opens in an editor, where you can add arrows, lines, shapes and freehand drawings or blur parts of it. Press **Ctrl+C** (or the copy button) to copy the edited image instead, or **Ctrl+S** to save it as a file; **Esc** closes the editor.
 
 **Alt+G** opens the settings again. All shortcuts can be changed there. Text recognition engines, text size, speech and interface language are under **More settings**.
 

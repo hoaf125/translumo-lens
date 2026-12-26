@@ -71,7 +71,8 @@ namespace Translumo.Services
         }
 
         /// <summary>
-        /// Copies the selected region to the clipboard as an image, without recognition and translation
+        /// Copies the selected region to the clipboard as an image, without recognition and translation, and opens it in the editor,
+        /// where the user can copy the edited image instead
         /// </summary>
         public async void CopyRegion()
         {
@@ -80,20 +81,21 @@ namespace Translumo.Services
                 return;
             }
 
+            var isCopied = false;
             try
             {
                 await Task.Delay(OVERLAY_CLOSING_DELAY_MS);
-                var (png, dib) = await Task.Run(() => CaptureImage(area));
+                var image = await Task.Run(() => CaptureImage(area));
+                await image.CopyToClipboardAsync();
+                isCopied = true;
 
-                // Clipboard.SetImage uses formats that some apps can't read
-                var data = new DataObject();
-                data.SetData("PNG", png, false);
-                data.SetData(DataFormats.Dib, dib, false);
-                Clipboard.SetDataObject(data, true);
+                var editor = new ImageEditorWindow(image, area);
+                editor.Show();
+                editor.Activate();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to copy captured area");
+                _logger.LogError(ex, "Failed to copy or edit captured area");
 
                 _popup?.Close();
                 _popup = new TranslationPopupWindow(area, false, _windowConfiguration.FontSize);
@@ -101,32 +103,20 @@ namespace Translumo.Services
                 _popup.Activate();
                 _popup.ShowError(ex is CaptureException
                     ? GetErrorMessage(ex)
-                    : string.Format(LocalizationManager.GetValue("Str.Popup.CopyFailed"), ex.Message));
+                    : string.Format(LocalizationManager.GetValue(isCopied ? "Str.Popup.EditorFailed" : "Str.Popup.CopyFailed"), ex.Message));
             }
         }
 
-        private (MemoryStream png, MemoryStream dib) CaptureImage(Rectangle area)
+        private BitmapSource CaptureImage(Rectangle area)
         {
-            const int BMP_FILE_HEADER_SIZE = 14;
-
             using var capturer = _capturerFactory.CreateCapturer(true) ?? throw new CaptureException("Failed to initialize capturer");
             using var source = new MemoryStream(capturer.CaptureScreen(area));
-            // Apps treat the alpha channel of a DIB differently, so it is dropped
+
             var image = new FormatConvertedBitmap(BitmapFrame.Create(source, BitmapCreateOptions.None, BitmapCacheOption.OnLoad), PixelFormats.Bgr24, null, 0);
+            // Other threads can't use it otherwise
+            image.Freeze();
 
-            MemoryStream Encode(BitmapEncoder encoder)
-            {
-                var stream = new MemoryStream();
-                encoder.Frames.Add(BitmapFrame.Create(image));
-                encoder.Save(stream);
-
-                return stream;
-            }
-
-            // DIB is BMP without the file header
-            var bmp = Encode(new BmpBitmapEncoder());
-
-            return (Encode(new PngBitmapEncoder()), new MemoryStream(bmp.ToArray()[BMP_FILE_HEADER_SIZE..]));
+            return image;
         }
 
         private bool TrySelectRegion(out Rectangle area)

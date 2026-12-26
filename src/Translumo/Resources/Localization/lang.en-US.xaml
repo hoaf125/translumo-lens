@@ -12,6 +12,7 @@
 
     <!--  Titles  -->
     <system:String x:Key="Str.Title.SettingWindow" xml:space="preserve">Settings - Translumo</system:String>
+    <system:String x:Key="Str.Title.ImageEditor">Image editor - Translumo</system:String>
 
     <!--  Tray  -->
     <system:String x:Key="Str.Tray.Settings">Settings</system:String>
@@ -23,6 +24,7 @@
     <system:String x:Key="Str.Popup.RecognitionFailed">Text recognition failed ({0}). Check text recognition in the settings.</system:String>
     <system:String x:Key="Str.Popup.CaptureFailed">Failed to capture the screen: {0}</system:String>
     <system:String x:Key="Str.Popup.CopyFailed">Failed to copy the image to the clipboard: {0}</system:String>
+    <system:String x:Key="Str.Popup.EditorFailed">The image editor failed, the image was copied without changes: {0}</system:String>
     <system:String x:Key="Str.Popup.NoOcrEngine">Text recognition is turned off. Turn it on in the settings.</system:String>
     <system:String x:Key="Str.Popup.UnexpectedError">Translation failed: {0}</system:String>
     <system:String x:Key="Str.Popup.Original">Original</system:String>
@@ -31,6 +33,19 @@
     <system:String x:Key="Str.Popup.TranslateAgain">Translate again (Enter)</system:String>
     <system:String x:Key="Str.Popup.CopyTranslation">Copy the translation</system:String>
     <system:String x:Key="Str.Popup.Close">Close</system:String>
+    <system:String x:Key="Str.Editor.Arrow">Arrow</system:String>
+    <system:String x:Key="Str.Editor.Line">Line</system:String>
+    <system:String x:Key="Str.Editor.Rectangle">Rectangle</system:String>
+    <system:String x:Key="Str.Editor.Ellipse">Ellipse</system:String>
+    <system:String x:Key="Str.Editor.Freehand">Freehand</system:String>
+    <system:String x:Key="Str.Editor.Blur">Blur</system:String>
+    <system:String x:Key="Str.Editor.Color">Color</system:String>
+    <system:String x:Key="Str.Editor.Undo">Undo (Ctrl+Z)</system:String>
+    <system:String x:Key="Str.Editor.Redo">Redo (Ctrl+Y)</system:String>
+    <system:String x:Key="Str.Editor.Copy">Copy (Ctrl+C)</system:String>
+    <system:String x:Key="Str.Editor.Save">Save (Ctrl+S)</system:String>
+    <system:String x:Key="Str.Editor.SaveFailed">Failed to save the image: {0}</system:String>
+    <system:String x:Key="Str.Editor.CloseQuestion">The changes are not copied or saved. Close the editor anyway?</system:String>
     <system:String x:Key="Str.Settings.TranslateScreen">Translate screen</system:String>
     <system:String x:Key="Str.Settings.Region">Region</system:String>
     <system:String x:Key="Str.Settings.TranslateFrom">Translate from</system:String>
@@ -47,7 +62,7 @@
     <system:String x:Key="Str.Settings.ScreenShortcut">Screen shortcut</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">Region shortcut</system:String>
     <system:String x:Key="Str.Settings.KeepRegionResult">Keep region result, show original text</system:String>
-    <system:String x:Key="Str.Settings.CopyShortcut">Copy region as image</system:String>
+    <system:String x:Key="Str.Settings.CopyShortcut">Copy and edit region as image</system:String>
     <system:String x:Key="Str.Settings.SettingsShortcut">Settings shortcut</system:String>
     <system:String x:Key="Str.Settings.EditShortcut">Change shortcut</system:String>
     <system:String x:Key="Str.Settings.PressKeys">Press keys, Esc to cancel</system:String>
