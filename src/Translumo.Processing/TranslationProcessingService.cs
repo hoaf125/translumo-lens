@@ -10,6 +10,7 @@ using OpenCvSharp;
 using Translumo.Infrastructure;
 using Translumo.OCR;
 using Translumo.OCR.Configuration;
+using Translumo.OCR.WindowsOCR;
 using Translumo.Processing.Configuration;
 using Translumo.Processing.Exceptions;
 using Translumo.Processing.Interfaces;
@@ -346,9 +347,20 @@ namespace Translumo.Processing
                 cancellationToken.ThrowIfCancellationRequested();
 
                 // TODO: sometimes one of task (win tts) is not complete long time and translation is not working
-                var detectionTasks = engines.Select(engine => _textProvider.GetTextAsync(engine, screenshot, keepLineBreaks)).ToArray();
+                var detectionTasks = engines.Select(engine => _textProvider.GetTextAsync(engine, screenshot, keepLineBreaks)).ToList();
+                var cleanedScreenshot = OutlinedTextCleaner.TryClean(screenshot);
+                if (cleanedScreenshot != null)
+                {
+                    // The original is kept too, because it can be read better when the outline is thin.
+                    // The cleaned image is already black and white, there is nothing to preprocess.
+                    // An engine can't read two images at once
+                    detectionTasks.AddRange(engines
+                        .Zip(detectionTasks.ToArray())
+                        .Where(pair => pair.First is not WinOCREngineWithPreprocess)
+                        .Select(pair => pair.Second.ContinueWith(_ => _textProvider.GetText(pair.First, cleanedScreenshot, keepLineBreaks), TaskScheduler.Default)));
+                }
 
-                return GetBestDetectionResult(WaitDetectionResults(detectionTasks), 3).Text;
+                return GetMostCompleteResult(WaitDetectionResults(detectionTasks.ToArray())).Text;
             }
         }
 
@@ -434,6 +446,25 @@ namespace Translumo.Processing
 
             _chatTextMediator.SendText($"Text detection is failed ({ex.SourceOCREngineType.Name}). Turn this engine off and on in the settings to check its installation", false);
             _logger.LogError(ex, $"Unexpected error during text detection ({ex.SourceOCREngineType})");
+        }
+
+        /// <summary>
+        /// Score doesn't take missing lines into account, so a noticeably longer text is preferred if its score is almost as good
+        /// </summary>
+        private TextDetectionResult GetMostCompleteResult(TextDetectionResult[] results)
+        {
+            const float SCORE_TOLERANCE = 0.5f;
+            const double MIN_LENGTH_RATIO = 1.25;
+            const int MIN_COUNT_SAME_RESULTS = 3;
+
+            int GetLength(TextDetectionResult result) => result.Text.Count(char.IsLetterOrDigit);
+
+            var best = GetBestDetectionResult(results, MIN_COUNT_SAME_RESULTS);
+            var longerResults = results
+                .Where(result => result.ValidityScore >= best.ValidityScore - SCORE_TOLERANCE && GetLength(result) >= GetLength(best) * MIN_LENGTH_RATIO)
+                .ToArray();
+
+            return longerResults.Length == 0 ? best : GetBestDetectionResult(longerResults, MIN_COUNT_SAME_RESULTS);
         }
 
         private TextDetectionResult GetBestDetectionResult(TextDetectionResult[] results, int minCountSameResults)

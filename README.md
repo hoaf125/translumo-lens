@@ -73,7 +73,7 @@ To copy a region to the clipboard as an image without translating it, press **Ct
 
 **WindowsOCR** is fast, and for most text it is all you need.
 
-EasyOCR is worth turning on when the text uses an unusual font or sits on a busy background — it copes with that noticeably better. In exchange it is slower and needs an Nvidia GPU.
+EasyOCR is worth turning on when the text uses an unusual font or sits on a busy background — it copes with that noticeably better. In exchange it is slower and needs an Nvidia GPU. It also reads outlined comic lettering (for example, black letters with a white outline on a black background) much better: Translumo cleans up such text before recognition.
 
 ### Select a Minimal Region
 A smaller region decreases the chance of picking up random letters from the background. Larger frames take longer to process.

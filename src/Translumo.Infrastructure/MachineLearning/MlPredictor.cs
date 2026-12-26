@@ -11,6 +11,7 @@ namespace Translumo.Infrastructure.MachineLearning
         public bool Loaded { get; private set; }
 
         private readonly MLContext _context;
+        private readonly object _predictLock = new object();
         private ITransformer _model;
         private PredictionEngine<TInput, TOutput> _predictor;
 
@@ -51,8 +52,12 @@ namespace Translumo.Infrastructure.MachineLearning
             {
                 throw new InvalidOperationException("Model is not loaded");
             }
-            // TODO: predict isnot return result, just freezing
-            return _predictor.Predict(input);
+
+            // PredictionEngine isn't thread safe: parallel calls return wrong scores or fail
+            lock (_predictLock)
+            {
+                return _predictor.Predict(input);
+            }
         }
 
         public void Dispose()
