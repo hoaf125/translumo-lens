@@ -37,6 +37,7 @@ The app has no main window: `ShutdownMode` is `OnExplicitShutdown` and only one 
 
 - `AppController` connects the tray icon and hotkeys with actions and opens the settings. `--background` starts without the settings window (used by launch at startup).
 - `CaptureTranslationService` runs one translation: close own windows, capture, show `TranslationPopupWindow` with "Translating...", then its result or error. The popup must appear only after the capture (`onCaptured`), otherwise it gets captured itself. It covers all monitors with an almost transparent window, so a click anywhere closes it and cancels the translation.
+- If `ChatWindowConfiguration.KeepRegionResult` is on (off by default), a region is shown in `RegionResultWindow` instead: original and translated text, closed only by the user or the next translation. Both windows implement `ICaptureResultWindow`.
 - `CaptureTranslationService.CopyRegion` only captures a region and puts it on the clipboard as PNG and DIB. Don't use `Clipboard.SetImage`: some apps can't read its formats.
 - `IProcessingService.TranslateOnceAsync` captures with BitBlt first, runs all engines, picks the best score and translates. If `OutlinedTextCleaner` finds letters visible only by their outline, the engines also read a cleaned copy of the image. A noticeably longer text wins over a slightly better score, because the score ignores missing lines.
 - Areas passed between these classes are in device pixels; `MonitorHelper` works with them too.
@@ -81,4 +82,4 @@ The delays and similarity/score thresholds are interdependent tuning values. Don
 
 - `MainWindow.xaml` and its code-behind are excluded from the build.
 - Nothing opens `UI/TranslationOverlay` (the Anki export window). The live popup is `TranslationPopupWindow`.
-- Most of `ChatWindowConfiguration` belonged to the removed chat window; only `FontSize` and `TextProcessing` are still used.
+- Most of `ChatWindowConfiguration` belonged to the removed chat window; only `FontSize`, `KeepRegionResult` and `TextProcessing` are still used.

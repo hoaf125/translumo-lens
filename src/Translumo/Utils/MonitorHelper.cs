@@ -72,6 +72,22 @@ namespace Translumo.Utils
                 SWP_NOZORDER | SWP_NOACTIVATE);
         }
 
+        /// <summary>
+        /// Finds a position below the target area or above it. If there is no room, the target area is covered
+        /// </summary>
+        public static System.Windows.Point GetPositionNextTo(Rect target, Rect workArea, System.Windows.Size size, double gap)
+        {
+            var top = target.Bottom + gap;
+            if (top + size.Height > workArea.Bottom - gap && target.Y - gap - size.Height >= workArea.Y + gap)
+            {
+                top = target.Y - gap - size.Height;
+            }
+
+            return new System.Windows.Point(
+                Math.Max(workArea.X + gap, Math.Min(target.X, workArea.Right - gap - size.Width)),
+                Math.Max(workArea.Y + gap, Math.Min(top, workArea.Bottom - gap - size.Height)));
+        }
+
         private static MonitorInfo GetInfo(NativePoint point)
         {
             var info = new MonitorInfo() { Size = Marshal.SizeOf<MonitorInfo>() };

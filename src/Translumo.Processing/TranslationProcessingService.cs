@@ -105,7 +105,8 @@ namespace Translumo.Processing
             _chatTextMediator.SendText("Translation started", TextTypes.Info);
         }
 
-        public async Task<OnceTranslationResult> TranslateOnceAsync(RectangleF captureArea, bool? keepLineBreaks, Action onCaptured, CancellationToken cancellationToken)
+        public async Task<OnceTranslationResult> TranslateOnceAsync(RectangleF captureArea, bool? keepLineBreaks, Action onCaptured, Action<string> onRecognized,
+            CancellationToken cancellationToken)
         {
             var text = await Task.Run(() => RecognizeOnce(captureArea, keepLineBreaks, onCaptured, cancellationToken), cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
@@ -113,6 +114,8 @@ namespace Translumo.Processing
             {
                 return OnceTranslationResult.NoText;
             }
+
+            onRecognized?.Invoke(text);
 
             var translation = await _translator.TranslateTextAsync(text).WaitAsync(cancellationToken).ConfigureAwait(false);
             lock (_ttsLock)

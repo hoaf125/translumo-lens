@@ -25,6 +25,11 @@
     <system:String x:Key="Str.Popup.CopyFailed">Не удалось скопировать изображение в буфер обмена: {0}</system:String>
     <system:String x:Key="Str.Popup.NoOcrEngine">Распознавание текста выключено. Включите его в настройках.</system:String>
     <system:String x:Key="Str.Popup.UnexpectedError">Не удалось перевести: {0}</system:String>
+    <system:String x:Key="Str.Popup.Original">Оригинал</system:String>
+    <system:String x:Key="Str.Popup.Translation">Перевод</system:String>
+    <system:String x:Key="Str.Popup.CopyOriginal">Копировать оригинал</system:String>
+    <system:String x:Key="Str.Popup.CopyTranslation">Копировать перевод</system:String>
+    <system:String x:Key="Str.Popup.Close">Закрыть</system:String>
     <system:String x:Key="Str.Settings.TranslateScreen">Перевести экран</system:String>
     <system:String x:Key="Str.Settings.Region">Область</system:String>
     <system:String x:Key="Str.Settings.TranslateFrom">Переводить с</system:String>
@@ -40,6 +45,7 @@
     <system:String x:Key="Str.Settings.Connected">Подключено, ответ за {0:0.0} с</system:String>
     <system:String x:Key="Str.Settings.ScreenShortcut">Клавиши для экрана</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">Клавиши для области</system:String>
+    <system:String x:Key="Str.Settings.KeepRegionResult">Не закрывать перевод области, показывать оригинал</system:String>
     <system:String x:Key="Str.Settings.CopyShortcut">Копировать область как изображение</system:String>
     <system:String x:Key="Str.Settings.SettingsShortcut">Клавиши для настроек</system:String>
     <system:String x:Key="Str.Settings.EditShortcut">Изменить сочетание</system:String>

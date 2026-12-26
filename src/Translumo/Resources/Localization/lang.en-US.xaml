@@ -25,6 +25,11 @@
     <system:String x:Key="Str.Popup.CopyFailed">Failed to copy the image to the clipboard: {0}</system:String>
     <system:String x:Key="Str.Popup.NoOcrEngine">Text recognition is turned off. Turn it on in the settings.</system:String>
     <system:String x:Key="Str.Popup.UnexpectedError">Translation failed: {0}</system:String>
+    <system:String x:Key="Str.Popup.Original">Original</system:String>
+    <system:String x:Key="Str.Popup.Translation">Translation</system:String>
+    <system:String x:Key="Str.Popup.CopyOriginal">Copy the original text</system:String>
+    <system:String x:Key="Str.Popup.CopyTranslation">Copy the translation</system:String>
+    <system:String x:Key="Str.Popup.Close">Close</system:String>
     <system:String x:Key="Str.Settings.TranslateScreen">Translate screen</system:String>
     <system:String x:Key="Str.Settings.Region">Region</system:String>
     <system:String x:Key="Str.Settings.TranslateFrom">Translate from</system:String>
@@ -40,6 +45,7 @@
     <system:String x:Key="Str.Settings.Connected">Connected, answered in {0:0.0} s</system:String>
     <system:String x:Key="Str.Settings.ScreenShortcut">Screen shortcut</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">Region shortcut</system:String>
+    <system:String x:Key="Str.Settings.KeepRegionResult">Keep region result, show original text</system:String>
     <system:String x:Key="Str.Settings.CopyShortcut">Copy region as image</system:String>
     <system:String x:Key="Str.Settings.SettingsShortcut">Settings shortcut</system:String>
     <system:String x:Key="Str.Settings.EditShortcut">Change shortcut</system:String>

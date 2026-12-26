@@ -85,6 +85,18 @@ namespace Translumo.Configuration
             }
         }
 
+        /// <summary>
+        /// Shows recognized text with the translation of a region and doesn't close them on click
+        /// </summary>
+        public bool KeepRegionResult
+        {
+            get => _keepRegionResult;
+            set
+            {
+                SetProperty(ref _keepRegionResult, value);
+            }
+        }
+
         [MapInternal]
         public TextProcessingConfiguration TextProcessing
         {
@@ -116,5 +128,6 @@ namespace Translumo.Configuration
         private int _lineSpacing = 14;
         private TextProcessingConfiguration _textProcessing = TextProcessingConfiguration.Default;
         private TextAlignment _textAlignment;
+        private bool _keepRegionResult;
     }
 }

@@ -10,7 +10,7 @@ namespace Translumo
     /// <summary>
     /// Shows translation progress and then its result, closes on click at any place of the screen
     /// </summary>
-    public partial class TranslationPopupWindow : Window
+    public partial class TranslationPopupWindow : Window, ICaptureResultWindow
     {
         private const double GAP = 8;
         private const double MIN_WIDTH = 280;
@@ -35,7 +35,12 @@ namespace Translumo
             ResultText.LineHeight = Math.Round(fontSize * 1.45);
         }
 
-        public void ShowResult(string text)
+        public void ShowOriginal(string text)
+        {
+            // Only the translation is shown
+        }
+
+        public void ShowTranslation(string text)
         {
             ResultText.Text = text;
             ProgressPanel.Visibility = Visibility.Collapsed;
@@ -45,7 +50,7 @@ namespace Translumo
         public void ShowError(string message)
         {
             ResultText.SetResourceReference(TextBlock.ForegroundProperty, "Ui.ErrorBrush");
-            ShowResult(message);
+            ShowTranslation(message);
         }
 
         private void Window_OnSourceInitialized(object sender, EventArgs e)
@@ -82,25 +87,13 @@ namespace Translumo
                 return;
             }
 
-            double left, top;
-            if (_isWholeScreen)
-            {
-                left = _workArea.X + (_workArea.Width - size.Width) / 2;
-                top = _workArea.Y + (_workArea.Height - size.Height) / 2;
-            }
-            else
-            {
-                left = _targetArea.X;
-                top = _targetArea.Bottom + GAP;
-                if (top + size.Height > _workArea.Bottom - GAP && _targetArea.Y - GAP - size.Height >= _workArea.Y + GAP)
-                {
-                    top = _targetArea.Y - GAP - size.Height;
-                }
-            }
-
-            // If there is no room next to the captured area, the card covers it
-            Canvas.SetLeft(Card, Math.Max(_workArea.X + GAP, Math.Min(left, _workArea.Right - GAP - size.Width)));
-            Canvas.SetTop(Card, Math.Max(_workArea.Y + GAP, Math.Min(top, _workArea.Bottom - GAP - size.Height)));
+            var position = _isWholeScreen
+                ? new System.Windows.Point(
+                    Math.Max(_workArea.X + GAP, _workArea.X + (_workArea.Width - size.Width) / 2),
+                    Math.Max(_workArea.Y + GAP, _workArea.Y + (_workArea.Height - size.Height) / 2))
+                : MonitorHelper.GetPositionNextTo(_targetArea, _workArea, size, GAP);
+            Canvas.SetLeft(Card, position.X);
+            Canvas.SetTop(Card, position.Y);
             Card.Visibility = Visibility.Visible;
         }
 

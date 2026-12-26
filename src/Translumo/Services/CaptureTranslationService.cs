@@ -36,6 +36,8 @@ namespace Translumo.Services
         private readonly ILogger _logger;
 
         private TranslationPopupWindow _popup;
+        // Unlike the popup, it stays opened until the user closes it or translates something else
+        private RegionResultWindow _resultWindow;
         private CancellationTokenSource _cancellation;
 
         public CaptureTranslationService(IProcessingService processingService, ICapturerFactory capturerFactory, DialogService dialogService,
@@ -145,27 +147,32 @@ namespace Translumo.Services
         {
             _cancellation?.Cancel();
             var cancellation = _cancellation = new CancellationTokenSource();
-            TranslationPopupWindow popup = null;
+            _resultWindow?.Close();
+            _resultWindow = null;
+            ICaptureResultWindow window = null;
 
-            // The popup is shown only after capturing, otherwise it would be captured too
-            TranslationPopupWindow GetPopup()
+            // The window is shown only after capturing, otherwise it would be captured too
+            ICaptureResultWindow GetWindow()
             {
-                if (popup == null)
+                if (window == null)
                 {
-                    popup = _popup = new TranslationPopupWindow(area, isWholeScreen, _windowConfiguration.FontSize);
-                    popup.Closed += (_, _) => cancellation.Cancel();
-                    popup.Show();
-                    popup.Activate();
+                    Window created = !isWholeScreen && _windowConfiguration.KeepRegionResult
+                        ? _resultWindow = new RegionResultWindow(area, _windowConfiguration.FontSize)
+                        : _popup = new TranslationPopupWindow(area, isWholeScreen, _windowConfiguration.FontSize);
+                    created.Closed += (_, _) => cancellation.Cancel();
+                    created.Show();
+                    created.Activate();
+                    window = (ICaptureResultWindow)created;
                 }
 
-                return popup;
+                return window;
             }
 
-            void OnCaptured() => Application.Current.Dispatcher.InvokeAsync(() =>
+            void InvokeIfActual(Action action) => Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 if (!cancellation.IsCancellationRequested)
                 {
-                    GetPopup();
+                    action();
                 }
             }, DispatcherPriority.Send);
 
@@ -174,14 +181,15 @@ namespace Translumo.Services
                 await Task.Delay(delayMs, cancellation.Token);
 
                 // Text of the whole screen consists of unrelated lines, they can't be joined
-                var result = await _processingService.TranslateOnceAsync(area, isWholeScreen ? true : null, OnCaptured, cancellation.Token);
+                var result = await _processingService.TranslateOnceAsync(area, isWholeScreen ? true : null,
+                    () => InvokeIfActual(() => GetWindow()), text => InvokeIfActual(() => GetWindow().ShowOriginal(text)), cancellation.Token);
                 if (result.HasText)
                 {
-                    GetPopup().ShowResult(result.Translation);
+                    GetWindow().ShowTranslation(result.Translation);
                 }
                 else
                 {
-                    GetPopup().ShowError(LocalizationManager.GetValue("Str.Popup.NoText"));
+                    GetWindow().ShowError(LocalizationManager.GetValue("Str.Popup.NoText"));
                 }
             }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -193,7 +201,7 @@ namespace Translumo.Services
                 _logger.LogError(ex, "Failed to translate captured area");
                 if (!cancellation.IsCancellationRequested)
                 {
-                    GetPopup().ShowError(GetErrorMessage(ex));
+                    GetWindow().ShowError(GetErrorMessage(ex));
                 }
             }
         }
