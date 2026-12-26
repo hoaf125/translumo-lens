@@ -22,6 +22,7 @@
     <system:String x:Key="Str.Popup.NoText">未找到文字</system:String>
     <system:String x:Key="Str.Popup.RecognitionFailed">文字识别失败（{0}）。请在设置中检查文字识别。</system:String>
     <system:String x:Key="Str.Popup.CaptureFailed">截屏失败：{0}</system:String>
+    <system:String x:Key="Str.Popup.CopyFailed">无法将图片复制到剪贴板：{0}</system:String>
     <system:String x:Key="Str.Popup.NoOcrEngine">文字识别已关闭。请在设置中开启。</system:String>
     <system:String x:Key="Str.Popup.UnexpectedError">翻译失败：{0}</system:String>
     <system:String x:Key="Str.Settings.TranslateScreen">翻译屏幕</system:String>
@@ -39,6 +40,7 @@
     <system:String x:Key="Str.Settings.Connected">已连接，响应时间 {0:0.0} 秒</system:String>
     <system:String x:Key="Str.Settings.ScreenShortcut">屏幕快捷键</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">区域快捷键</system:String>
+    <system:String x:Key="Str.Settings.CopyShortcut">将区域复制为图片</system:String>
     <system:String x:Key="Str.Settings.SettingsShortcut">设置快捷键</system:String>
     <system:String x:Key="Str.Settings.EditShortcut">更改快捷键</system:String>
     <system:String x:Key="Str.Settings.PressKeys">请按键，Esc 取消</system:String>

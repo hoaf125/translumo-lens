@@ -65,6 +65,8 @@ Version 1.1.0 moves DeepL and Yandex onto their official APIs, so both now need 
 3. Press **Ctrl+Alt+T** to translate the whole screen, or **Ctrl+Q** to select a region and translate only it
 4. Click anywhere (or press **Esc**) to close the translation
 
+To copy a region to the clipboard as an image without translating it, press **Ctrl+Alt+C** and select the region.
+
 **Alt+G** opens the settings again. All shortcuts can be changed there. Text recognition engines, text size, speech and interface language are under **More settings**.
 
 ### Which OCR Engine to Use

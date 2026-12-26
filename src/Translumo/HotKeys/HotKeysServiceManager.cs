@@ -12,6 +12,7 @@ namespace Translumo.HotKeys
     {
         public event EventHandler TranslateScreenKeyPressed;
         public event EventHandler TranslateRegionKeyPressed;
+        public event EventHandler CopyRegionKeyPressed;
         public event EventHandler SettingVisibilityKeyPressed;
 
         public HotKeysConfiguration Configuration { get; }
@@ -33,6 +34,7 @@ namespace Translumo.HotKeys
             {
                 (nameof(configuration.TranslateScreenKey), nameof(configuration.TranslateScreenGamepadKey)),
                 (nameof(configuration.TranslateRegionKey), nameof(configuration.TranslateRegionGamepadKey)),
+                (nameof(configuration.CopyRegionKey), nameof(configuration.CopyRegionGamepadKey)),
                 (nameof(configuration.SettingVisibilityKey), nameof(configuration.SettingVisibilityGamepadKey)),
             };
 
@@ -156,6 +158,11 @@ namespace Translumo.HotKeys
             TranslateRegionKeyPressed?.Invoke(this, EventArgs.Empty);
         }
 
+        private void OnCopyRegionPressed()
+        {
+            CopyRegionKeyPressed?.Invoke(this, EventArgs.Empty);
+        }
+
         private void OnSettingVisibilityPressed()
         {
             SettingVisibilityKeyPressed?.Invoke(this, EventArgs.Empty);
@@ -174,6 +181,10 @@ namespace Translumo.HotKeys
                         configuration.TranslateRegionKey.KeyModifier, OnTranslateRegionPressed)
                 },
                 {
+                    nameof(configuration.CopyRegionKey), new HotKey(configuration.CopyRegionKey.Key,
+                        configuration.CopyRegionKey.KeyModifier, OnCopyRegionPressed)
+                },
+                {
                     nameof(configuration.SettingVisibilityKey), new HotKey(configuration.SettingVisibilityKey.Key,
                         configuration.SettingVisibilityKey.KeyModifier, OnSettingVisibilityPressed)
                 }
@@ -186,6 +197,7 @@ namespace Translumo.HotKeys
             {
                 { nameof(configuration.TranslateScreenGamepadKey), new GamepadHotKey(configuration.TranslateScreenGamepadKey.Key, OnTranslateScreenPressed) },
                 { nameof(configuration.TranslateRegionGamepadKey), new GamepadHotKey(configuration.TranslateRegionGamepadKey.Key, OnTranslateRegionPressed) },
+                { nameof(configuration.CopyRegionGamepadKey), new GamepadHotKey(configuration.CopyRegionGamepadKey.Key, OnCopyRegionPressed) },
                 { nameof(configuration.SettingVisibilityGamepadKey), new GamepadHotKey(configuration.SettingVisibilityGamepadKey.Key, OnSettingVisibilityPressed) }
             };
         }

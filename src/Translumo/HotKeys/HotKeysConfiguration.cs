@@ -10,9 +10,11 @@ namespace Translumo.HotKeys
         {
             TranslateScreenKey = new HotKeyInfo(Key.T, KeyModifier.Ctrl | KeyModifier.Alt),
             TranslateRegionKey = new HotKeyInfo(Key.Q, KeyModifier.Ctrl),
+            CopyRegionKey = new HotKeyInfo(Key.C, KeyModifier.Ctrl | KeyModifier.Alt),
             SettingVisibilityKey = new HotKeyInfo(Key.G, KeyModifier.Alt),
             TranslateScreenGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None),
             TranslateRegionGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None),
+            CopyRegionGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None),
             SettingVisibilityGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None)
         };
 
@@ -31,6 +33,15 @@ namespace Translumo.HotKeys
             set
             {
                 SetProperty(ref _translateRegionKey, value);
+            }
+        }
+
+        public HotKeyInfo CopyRegionKey
+        {
+            get => _copyRegionKey;
+            set
+            {
+                SetProperty(ref _copyRegionKey, value);
             }
         }
 
@@ -61,6 +72,15 @@ namespace Translumo.HotKeys
             }
         }
 
+        public GamepadHotKeyInfo CopyRegionGamepadKey
+        {
+            get => _copyRegionGamepadKey;
+            set
+            {
+                SetProperty(ref _copyRegionGamepadKey, value);
+            }
+        }
+
         public GamepadHotKeyInfo SettingVisibilityGamepadKey
         {
             get => _settingVisibilityGamepadKey;
@@ -72,9 +92,11 @@ namespace Translumo.HotKeys
 
         private HotKeyInfo _translateScreenKey;
         private HotKeyInfo _translateRegionKey;
+        private HotKeyInfo _copyRegionKey;
         private HotKeyInfo _settingVisibilityKey;
         private GamepadHotKeyInfo _translateScreenGamepadKey;
         private GamepadHotKeyInfo _translateRegionGamepadKey;
+        private GamepadHotKeyInfo _copyRegionGamepadKey;
         private GamepadHotKeyInfo _settingVisibilityGamepadKey;
     }
 }

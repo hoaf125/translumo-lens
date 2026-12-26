@@ -35,6 +35,7 @@ namespace Translumo.Services
 
             hotKeysManager.TranslateScreenKeyPressed += (_, _) => _captureTranslation.TranslateScreen();
             hotKeysManager.TranslateRegionKeyPressed += (_, _) => _captureTranslation.TranslateRegion();
+            hotKeysManager.CopyRegionKeyPressed += (_, _) => _captureTranslation.CopyRegion();
             hotKeysManager.SettingVisibilityKeyPressed += (_, _) => ShowHideSettings();
         }
 

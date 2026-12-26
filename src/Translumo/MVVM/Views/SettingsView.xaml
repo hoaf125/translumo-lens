@@ -157,6 +157,13 @@
                                 DataContext="{Binding Hotkeys.TranslateRegion}"
                                 EndEditCommand="{Binding DataContext.Hotkeys.ExitEditModeCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                         </HeaderedContentControl>
+                        <Border Style="{StaticResource Ui.Divider}" />
+                        <HeaderedContentControl Header="{DynamicResource Str.Settings.CopyShortcut}" Style="{StaticResource Ui.Row}">
+                            <controls:ShortcutEditor AutomationProperties.Name="{DynamicResource Str.Settings.CopyShortcut}"
+                                BeginEditCommand="{Binding DataContext.Hotkeys.EnterEditModeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                DataContext="{Binding Hotkeys.CopyRegion}"
+                                EndEditCommand="{Binding DataContext.Hotkeys.ExitEditModeCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                        </HeaderedContentControl>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Ui.Card}">

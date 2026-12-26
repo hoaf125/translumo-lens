@@ -37,6 +37,7 @@ The app has no main window: `ShutdownMode` is `OnExplicitShutdown` and only one 
 
 - `AppController` connects the tray icon and hotkeys with actions and opens the settings. `--background` starts without the settings window (used by launch at startup).
 - `CaptureTranslationService` runs one translation: close own windows, capture, show `TranslationPopupWindow` with "Translating...", then its result or error. The popup must appear only after the capture (`onCaptured`), otherwise it gets captured itself. It covers all monitors with an almost transparent window, so a click anywhere closes it and cancels the translation.
+- `CaptureTranslationService.CopyRegion` only captures a region and puts it on the clipboard as PNG and DIB. Don't use `Clipboard.SetImage`: some apps can't read its formats.
 - `IProcessingService.TranslateOnceAsync` captures with BitBlt first, runs all engines, picks the best score and translates.
 - Areas passed between these classes are in device pixels; `MonitorHelper` works with them too.
 

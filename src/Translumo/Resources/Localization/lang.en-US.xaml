@@ -22,6 +22,7 @@
     <system:String x:Key="Str.Popup.NoText">No text was found</system:String>
     <system:String x:Key="Str.Popup.RecognitionFailed">Text recognition failed ({0}). Check text recognition in the settings.</system:String>
     <system:String x:Key="Str.Popup.CaptureFailed">Failed to capture the screen: {0}</system:String>
+    <system:String x:Key="Str.Popup.CopyFailed">Failed to copy the image to the clipboard: {0}</system:String>
     <system:String x:Key="Str.Popup.NoOcrEngine">Text recognition is turned off. Turn it on in the settings.</system:String>
     <system:String x:Key="Str.Popup.UnexpectedError">Translation failed: {0}</system:String>
     <system:String x:Key="Str.Settings.TranslateScreen">Translate screen</system:String>
@@ -39,6 +40,7 @@
     <system:String x:Key="Str.Settings.Connected">Connected, answered in {0:0.0} s</system:String>
     <system:String x:Key="Str.Settings.ScreenShortcut">Screen shortcut</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">Region shortcut</system:String>
+    <system:String x:Key="Str.Settings.CopyShortcut">Copy region as image</system:String>
     <system:String x:Key="Str.Settings.SettingsShortcut">Settings shortcut</system:String>
     <system:String x:Key="Str.Settings.EditShortcut">Change shortcut</system:String>
     <system:String x:Key="Str.Settings.PressKeys">Press keys, Esc to cancel</system:String>

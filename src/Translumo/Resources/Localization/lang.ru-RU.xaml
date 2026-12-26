@@ -22,6 +22,7 @@
     <system:String x:Key="Str.Popup.NoText">Текст не найден</system:String>
     <system:String x:Key="Str.Popup.RecognitionFailed">Не удалось распознать текст ({0}). Проверьте распознавание текста в настройках.</system:String>
     <system:String x:Key="Str.Popup.CaptureFailed">Не удалось захватить экран: {0}</system:String>
+    <system:String x:Key="Str.Popup.CopyFailed">Не удалось скопировать изображение в буфер обмена: {0}</system:String>
     <system:String x:Key="Str.Popup.NoOcrEngine">Распознавание текста выключено. Включите его в настройках.</system:String>
     <system:String x:Key="Str.Popup.UnexpectedError">Не удалось перевести: {0}</system:String>
     <system:String x:Key="Str.Settings.TranslateScreen">Перевести экран</system:String>
@@ -39,6 +40,7 @@
     <system:String x:Key="Str.Settings.Connected">Подключено, ответ за {0:0.0} с</system:String>
     <system:String x:Key="Str.Settings.ScreenShortcut">Клавиши для экрана</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">Клавиши для области</system:String>
+    <system:String x:Key="Str.Settings.CopyShortcut">Копировать область как изображение</system:String>
     <system:String x:Key="Str.Settings.SettingsShortcut">Клавиши для настроек</system:String>
     <system:String x:Key="Str.Settings.EditShortcut">Изменить сочетание</system:String>
     <system:String x:Key="Str.Settings.PressKeys">Нажмите клавиши, Esc — отмена</system:String>

@@ -14,6 +14,7 @@ namespace Translumo.MVVM.ViewModels
     {
         public HotKeyModel TranslateScreen { get; }
         public HotKeyModel TranslateRegion { get; }
+        public HotKeyModel CopyRegion { get; }
         public HotKeyModel SettingVisibility { get; }
 
         public ICommand ExitEditModeCommand => new ActionCommand(OnExitEditMode);
@@ -32,10 +33,12 @@ namespace Translumo.MVVM.ViewModels
                 nameof(_configuration.TranslateScreenKey), nameof(_configuration.TranslateScreenGamepadKey));
             TranslateRegion = CreateModel(_configuration.TranslateRegionKey, _configuration.TranslateRegionGamepadKey,
                 nameof(_configuration.TranslateRegionKey), nameof(_configuration.TranslateRegionGamepadKey));
+            CopyRegion = CreateModel(_configuration.CopyRegionKey, _configuration.CopyRegionGamepadKey,
+                nameof(_configuration.CopyRegionKey), nameof(_configuration.CopyRegionGamepadKey));
             SettingVisibility = CreateModel(_configuration.SettingVisibilityKey, _configuration.SettingVisibilityGamepadKey,
                 nameof(_configuration.SettingVisibilityKey), nameof(_configuration.SettingVisibilityGamepadKey));
 
-            _models = new[] { TranslateScreen, TranslateRegion, SettingVisibility };
+            _models = new[] { TranslateScreen, TranslateRegion, CopyRegion, SettingVisibility };
             _models.ForEach(m => m.PropertyChanged += OnPropertyChanged);
             UpdateAvailability();
         }
