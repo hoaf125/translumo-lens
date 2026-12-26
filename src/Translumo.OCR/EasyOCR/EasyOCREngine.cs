@@ -45,11 +45,33 @@ namespace Translumo.OCR.EasyOCR
             Task.Factory.StartNew(EnsureInitialized);
         }
 
-        public string[] GetTextLines(byte[] image) => GetTextLines(image, false);
+        public string[] GetTextLines(byte[] image) => GetTextLines(image, null);
 
-        public string[] GetCapitalTextLines(byte[] image) => GetTextLines(image, true);
+        public string[] GetCapitalTextLines(byte[] image)
+        {
+            // Characters without case are kept too
+            var lines = GetTextLines(image, character => character == char.ToUpperInvariant(character));
+            if (_languageDescriptor.Asian || CapitalReadingMerger.HasNumbers(lines))
+            {
+                return lines;
+            }
 
-        private string[] GetTextLines(byte[] image, bool onlyCapitals)
+            // Handwritten letters, especially U, are often taken for digits and dots or skipped. It happens less with thin strokes,
+            // and rarely to the same letters if the thickness is different
+            var thinImages = CapitalReadingMerger.CreateThinImages(image);
+            if (thinImages.Length == 0)
+            {
+                return lines;
+            }
+
+            var letterReadings = thinImages
+                .Select(thinImage => GetTextLines(thinImage, character => (char.IsLetter(character) && character == char.ToUpperInvariant(character)) || " ,!?'-".Contains(character)))
+                .ToArray();
+
+            return CapitalReadingMerger.Merge(lines, letterReadings);
+        }
+
+        private string[] GetTextLines(byte[] image, Func<char, bool> isAllowed)
         {
             Thread.CurrentThread.Priority = ThreadPriority.AboveNormal;
             lock (_obj)
@@ -61,10 +83,7 @@ namespace Translumo.OCR.EasyOCR
 
                 return _pythonEngine.Execute(() =>
                 {
-                    // Characters without case are kept too
-                    string allowedChars = onlyCapitals
-                        ? string.Concat(((string)_reader.character).Where(character => character == char.ToUpperInvariant(character)))
-                        : null;
+                    string allowedChars = isAllowed == null ? null : string.Concat(((string)_reader.character).Where(isAllowed));
                     dynamic ocrResult = _reader.readtext(_bytes.Invoke(image.ToPython()), detail: 0, paragraph: true, allowlist: allowedChars);
                     _readerIsUsed = true;
 
