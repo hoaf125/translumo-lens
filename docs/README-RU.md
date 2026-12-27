@@ -2,7 +2,7 @@
   <img width="96" alt="" src="../src/Translumo/Resources/Icons/logo.png">
 </p>
 <h1 align="center">Translumo Lens</h1>
-<p align="center">Перевод любого текста на экране Windows по горячей клавише: игры, субтитры, комиксы и изображения.</p>
+<p align="center">Перевод любого текста на экране Windows по горячей клавише: субтитры, комиксы и изображения. А также инструмент для снимков экрана на каждый день.</p>
 <p align="center"><a href="../README.md"><strong>English</strong></a> | <strong>Русский</strong></p>
 
 Translumo Lens — форк проекта [Translumo](https://github.com/ramjke/Translumo), который создали Алексей Вехов, Данил Юшков и сообщество Translumo. Само приложение по-прежнему называется Translumo.

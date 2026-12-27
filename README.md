@@ -2,7 +2,7 @@
   <img width="96" alt="" src="src/Translumo/Resources/Icons/logo.png">
 </p>
 <h1 align="center">Translumo Lens</h1>
-<p align="center">Translate any text on your Windows screen with a hotkey: games, video subtitles, comics and images.</p>
+<p align="center">Translate any text on your Windows screen with a hotkey: video subtitles, comics and images. Also a screen capture tool for everyday use.</p>
 <p align="center"><strong>English</strong> | <a href="docs/README-RU.md"><strong>Русский</strong></a></p>
 
 Translumo Lens is a fork of [Translumo](https://github.com/ramjke/Translumo) by Aleksei Vekhov, Danil Iushkov and the Translumo community. The app itself is still called Translumo.
