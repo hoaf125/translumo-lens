@@ -95,6 +95,11 @@ namespace Translumo.Services
                     _processingService.StopProcessing();
                 }
             };
+            border.AreaChanged += newArea =>
+            {
+                _captureConfiguration.CaptureArea = newArea;
+                _continuousWindow?.SetCapturedArea(newArea);
+            };
             border.Show();
             _continuousWindow.Show();
             try

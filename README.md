@@ -9,7 +9,7 @@ Translumo Lens is a fork of [Translumo](https://github.com/ramjke/Translumo) by 
 
 ## Features
 
-- **Translate a region once.** Press a shortcut and the translation appears next to the original text. One click closes it.
+- **Translate a region once.** Press a shortcut and the translation appears next to the original text. One click outside of it closes it.
 - **Translate a region continuously.** Select where subtitles or dialogs appear, and every new text there is translated until you stop it.
 - **Fix and translate again.** Keep the original text next to the translation, correct wrongly recognized words and translate again without a new capture.
 - **Your choice of translator.** Google Translate works without setup. DeepL, Yandex Translate and local AI models are supported too.
@@ -71,20 +71,24 @@ The first start builds the app and downloads about 400 MB of recognition files. 
 | **Ctrl+Alt+C** | Select a region, copy it as an image and edit it |
 | **Alt+G** | Open the settings |
 
-Press **Esc** while selecting a region to cancel. Click anywhere or press **Esc** to close a single translation. All shortcuts can be changed in the settings.
+Press **Esc** while selecting a region to cancel. Click outside of a single translation or press **Esc** to close it. Its text can be selected and copied with **Ctrl+C**, and its edges and corners resize it. All shortcuts can be changed in the settings.
 
 > [!TIP]
 > Select as little around the text as possible. Recognition is faster and picks up fewer random letters from the background.
 
 ### Translate continuously
 
-Press **Ctrl+Alt+T** and select the region where new texts appear, for example subtitles. A thin light border marks the region while it is translated, and a small window next to it shows the translations, with the last one highlighted. You can drag the window anywhere, even over the region, and it doesn't take the focus from the game or video.
+Press **Ctrl+Alt+T** and select the region where new texts appear, for example subtitles. A thin light border marks the region while it is translated, and a small window next to it shows the translations, with the last one highlighted. You can drag the window by its top row, even over the region, and resize it by its edges and corners. It doesn't take the focus from the game or video until you click its text.
+
+To copy translations, select the text and press **Ctrl+C**, or press the copy button. If nothing is selected, the button copies all of them.
+
+To translate another place, drag the border by its edge to move the region, or by a corner to resize it.
 
 To stop, press **Esc**, press the shortcut again or close the window. The game or video gets **Esc** too, so opening a game menu with it also stops the translation.
 
 ### Keep the original text
 
-Turn on **Keep region result, show original text** in the settings. The result of a region then stays open until you close it or translate something else. You can move it and copy both texts.
+Turn on **Keep region result, show original text** in the settings. The result of a region then stays open until you close it or translate something else. You can move it, resize it by its edges and corners, and copy both texts.
 
 If a word was recognized wrong, correct the original text and press **Enter** to translate it again. **Shift+Enter** adds a line.
 

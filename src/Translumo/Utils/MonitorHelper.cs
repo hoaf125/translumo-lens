@@ -53,6 +53,9 @@ namespace Translumo.Utils
         private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
 
         [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hwnd, out NativeRect rect);
+
+        [DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
 
         [DllImport("user32.dll")]
@@ -76,6 +79,20 @@ namespace Translumo.Utils
         public static Rectangle GetWorkArea(Rectangle area)
         {
             return GetInfo(new NativePoint() { X = area.X + area.Width / 2, Y = area.Y + area.Height / 2 }).WorkArea.ToRectangle();
+        }
+
+        public static System.Drawing.Point GetCursorPosition()
+        {
+            GetCursorPos(out var point);
+
+            return new System.Drawing.Point(point.X, point.Y);
+        }
+
+        public static Rectangle GetBounds(Window window)
+        {
+            GetWindowRect(new WindowInteropHelper(window).Handle, out var rect);
+
+            return rect.ToRectangle();
         }
 
         public static void SetBounds(Window window, Rectangle bounds)

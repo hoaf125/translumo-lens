@@ -2,11 +2,14 @@
     x:Class="Translumo.ContinuousTranslationWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Translumo.Controls"
     xmlns:wpf="http://materialdesigninxaml.net/winfx/xaml/themes"
     Title="Translumo"
     AllowsTransparency="True"
     Background="Transparent"
     FontFamily="Segoe UI"
+    Deactivated="Window_OnDeactivated"
+    KeyDown="Window_OnKeyDown"
     ResizeMode="NoResize"
     ShowActivated="False"
     ShowInTaskbar="False"
@@ -18,51 +21,92 @@
     WindowStartupLocation="Manual"
     WindowStyle="None">
     <Window.Resources>
-        <Style BasedOn="{StaticResource MaterialDesignScrollBarMinimal}" TargetType="ScrollBar" />
+        <Style BasedOn="{StaticResource MaterialDesignScrollBarMinimal}" TargetType="ScrollBar">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
     </Window.Resources>
 
-    <Border
-        x:Name="Card"
-        Margin="16"
-        Padding="18,8,8,14"
-        Background="{DynamicResource Ui.CardBrush}"
-        BorderBrush="{DynamicResource Ui.ChipBorderBrush}"
-        BorderThickness="1"
-        CornerRadius="10"
-        MouseLeftButtonDown="Card_OnMouseLeftButtonDown"
-        TextElement.Foreground="{DynamicResource Ui.TextBrush}">
-        <Border.Effect>
-            <DropShadowEffect
-                BlurRadius="16"
-                Direction="270"
-                Opacity="0.35"
-                ShadowDepth="3" />
-        </Border.Effect>
-        <DockPanel>
-            <Button
-                VerticalAlignment="Top"
-                AutomationProperties.Name="{DynamicResource Str.Popup.Close}"
-                Click="Close_OnClick"
-                DockPanel.Dock="Right"
-                Style="{StaticResource Ui.IconButton}"
-                ToolTip="{DynamicResource Str.Popup.Close}">
-                <wpf:PackIcon Kind="Close" />
-            </Button>
-            <ScrollViewer
-                x:Name="Scroll"
-                Margin="0,6,0,0"
-                Focusable="False"
-                HorizontalScrollBarVisibility="Disabled"
-                VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="0,0,10,0">
+    <Grid>
+        <Border
+            x:Name="Card"
+            Margin="16"
+            Padding="18,8,8,14"
+            Background="{DynamicResource Ui.CardBrush}"
+            BorderBrush="{DynamicResource Ui.ChipBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Cursor="SizeAll"
+            LostMouseCapture="Card_OnLostMouseCapture"
+            MouseLeftButtonDown="Card_OnMouseLeftButtonDown"
+            MouseLeftButtonUp="Card_OnMouseLeftButtonUp"
+            TextElement.Foreground="{DynamicResource Ui.TextBrush}">
+            <Border.Effect>
+                <DropShadowEffect
+                    BlurRadius="16"
+                    Direction="270"
+                    Opacity="0.35"
+                    ShadowDepth="3" />
+            </Border.Effect>
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top">
+                    <Button
+                        AutomationProperties.Name="{DynamicResource Str.Popup.Close}"
+                        Click="Close_OnClick"
+                        DockPanel.Dock="Right"
+                        Style="{StaticResource Ui.IconButton}"
+                        ToolTip="{DynamicResource Str.Popup.Close}">
+                        <wpf:PackIcon Kind="Close" />
+                    </Button>
+                    <Button
+                        x:Name="CopyButton"
+                        AutomationProperties.Name="{DynamicResource Str.Popup.CopySelectedOrAll}"
+                        Click="Copy_OnClick"
+                        DockPanel.Dock="Right"
+                        IsEnabled="False"
+                        Style="{StaticResource Ui.IconButton}"
+                        ToolTip="{DynamicResource Str.Popup.CopySelectedOrAll}">
+                        <wpf:PackIcon Kind="ContentCopy" />
+                    </Button>
+                    <!--  The text can be selected, so the window is moved by this row  -->
+                    <wpf:PackIcon
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource Ui.MutedTextBrush}"
+                        Kind="DragHorizontal" />
+                </DockPanel>
+                <Grid>
                     <TextBlock
                         x:Name="WaitingText"
                         FontSize="14"
                         Foreground="{DynamicResource Ui.MutedTextBrush}"
                         Text="{DynamicResource Str.Popup.WaitingForText}" />
-                    <StackPanel x:Name="Texts" />
-                </StackPanel>
-            </ScrollViewer>
-        </DockPanel>
-    </Border>
+                    <RichTextBox
+                        x:Name="Texts"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Cursor="IBeam"
+                        FocusVisualStyle="{x:Null}"
+                        IsInactiveSelectionHighlightEnabled="True"
+                        IsReadOnly="True"
+                        IsUndoEnabled="False"
+                        PreviewMouseLeftButtonDown="Texts_OnPreviewMouseLeftButtonDown"
+                        SelectionBrush="{DynamicResource Ui.AccentBrush}"
+                        Visibility="Collapsed">
+                        <RichTextBox.Template>
+                            <ControlTemplate TargetType="RichTextBox">
+                                <ScrollViewer
+                                    x:Name="PART_ContentHost"
+                                    Background="Transparent"
+                                    Focusable="False"
+                                    HorizontalScrollBarVisibility="Disabled"
+                                    VerticalScrollBarVisibility="Auto" />
+                            </ControlTemplate>
+                        </RichTextBox.Template>
+                        <FlowDocument PagePadding="0,0,10,0" TextAlignment="Left" />
+                    </RichTextBox>
+                </Grid>
+            </DockPanel>
+        </Border>
+        <controls:ResizeHandles Margin="16" ResizeStarted="ResizeHandles_OnResizeStarted" />
+    </Grid>
 </Window>

@@ -319,4 +319,28 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!--  Read-only input instead of TextBlock lets select a part of the text  -->
+    <Style x:Key="Ui.SelectableText" TargetType="TextBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.TextBrush}" />
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Ui.AccentBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer
+                        x:Name="PART_ContentHost"
+                        Background="Transparent"
+                        Focusable="False"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Disabled" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

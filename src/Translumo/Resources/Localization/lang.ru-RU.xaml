@@ -33,6 +33,7 @@
     <system:String x:Key="Str.Popup.CopyOriginal">Копировать оригинал</system:String>
     <system:String x:Key="Str.Popup.TranslateAgain">Перевести ещё раз (Enter)</system:String>
     <system:String x:Key="Str.Popup.CopyTranslation">Копировать перевод</system:String>
+    <system:String x:Key="Str.Popup.CopySelectedOrAll">Копировать выделенный текст или все переводы</system:String>
     <system:String x:Key="Str.Popup.Close">Закрыть</system:String>
     <system:String x:Key="Str.Editor.Arrow">Стрелка</system:String>
     <system:String x:Key="Str.Editor.Line">Линия</system:String>

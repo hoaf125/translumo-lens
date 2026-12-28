@@ -151,7 +151,8 @@ namespace Translumo.Services
             try
             {
                 var area = Rectangle.Intersect(Rectangle.Round(captureArea), new Rectangle(0, 0, _width, _height));
-                if (area.IsEmpty)
+                // Another capturer can capture all monitors
+                if (area != Rectangle.Round(captureArea) || area.IsEmpty)
                 {
                     throw new CaptureException("Capture area is outside of the captured screen");
                 }

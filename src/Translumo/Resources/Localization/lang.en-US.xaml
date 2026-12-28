@@ -33,6 +33,7 @@
     <system:String x:Key="Str.Popup.CopyOriginal">Copy the original text</system:String>
     <system:String x:Key="Str.Popup.TranslateAgain">Translate again (Enter)</system:String>
     <system:String x:Key="Str.Popup.CopyTranslation">Copy the translation</system:String>
+    <system:String x:Key="Str.Popup.CopySelectedOrAll">Copy the selected text or all translations</system:String>
     <system:String x:Key="Str.Popup.Close">Close</system:String>
     <system:String x:Key="Str.Editor.Arrow">Arrow</system:String>
     <system:String x:Key="Str.Editor.Line">Line</system:String>

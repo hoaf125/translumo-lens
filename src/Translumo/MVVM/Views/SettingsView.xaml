@@ -157,16 +157,19 @@
                                 DataContext="{Binding Hotkeys.TranslateRegion}"
                                 EndEditCommand="{Binding DataContext.Hotkeys.ExitEditModeCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                         </HeaderedContentControl>
-                        <Border Style="{StaticResource Ui.Divider}" />
-                        <HeaderedContentControl Header="{DynamicResource Str.Settings.KeepRegionResult}" Style="{StaticResource Ui.Row}">
-                            <CheckBox AutomationProperties.Name="{DynamicResource Str.Settings.KeepRegionResult}" IsChecked="{Binding WindowConfiguration.KeepRegionResult}" Style="{StaticResource Ui.Switch}" />
-                        </HeaderedContentControl>
-                        <Border Style="{StaticResource Ui.Divider}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Ui.Card}">
+                    <StackPanel>
                         <HeaderedContentControl Header="{DynamicResource Str.Settings.CopyShortcut}" Style="{StaticResource Ui.Row}">
                             <controls:ShortcutEditor AutomationProperties.Name="{DynamicResource Str.Settings.CopyShortcut}"
                                 BeginEditCommand="{Binding DataContext.Hotkeys.EnterEditModeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                 DataContext="{Binding Hotkeys.CopyRegion}"
                                 EndEditCommand="{Binding DataContext.Hotkeys.ExitEditModeCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                        </HeaderedContentControl>
+                        <Border Style="{StaticResource Ui.Divider}" />
+                        <HeaderedContentControl Header="{DynamicResource Str.Settings.KeepRegionResult}" Style="{StaticResource Ui.Row}">
+                            <CheckBox AutomationProperties.Name="{DynamicResource Str.Settings.KeepRegionResult}" IsChecked="{Binding WindowConfiguration.KeepRegionResult}" Style="{StaticResource Ui.Switch}" />
                         </HeaderedContentControl>
                     </StackPanel>
                 </Border>

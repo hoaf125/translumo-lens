@@ -166,6 +166,13 @@ namespace Translumo.Processing
             TextDetectionResult GetSecondaryCheckText(byte[] screen)
             {
                 Mat grayScaleScreen = ImageHelper.ToGrayScale(screen);
+                if (cachedImg != null && cachedImg.Size() != grayScaleScreen.Size())
+                {
+                    // The user has resized the captured area
+                    cachedImg.Dispose();
+                    cachedImg = null;
+                }
+
                 if (cachedImg != null)
                 {
                     var unitedScreen = ImageHelper.UnionImages(cachedImg, grayScaleScreen);
@@ -316,6 +323,8 @@ namespace Translumo.Processing
                     // DirectX captures only the primary monitor, so the other capturer is tried before reporting
                     var isFallbackAvailable = !wasCaptured && !useReliableCapturer;
                     useReliableCapturer |= isFallbackAvailable;
+                    // The user can move the area to another monitor, so the second failure in a row changes the capturer too
+                    wasCaptured = false;
                     if (lastIterationType == IterationType.None && !isFallbackAvailable)
                     {
                         _chatTextMediator.SendText($"Failed to capture screen ({ex.Message})", false);

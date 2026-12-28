@@ -33,6 +33,7 @@
     <system:String x:Key="Str.Popup.CopyOriginal">复制原文</system:String>
     <system:String x:Key="Str.Popup.TranslateAgain">重新翻译 (Enter)</system:String>
     <system:String x:Key="Str.Popup.CopyTranslation">复制译文</system:String>
+    <system:String x:Key="Str.Popup.CopySelectedOrAll">复制所选文字或全部译文</system:String>
     <system:String x:Key="Str.Popup.Close">关闭</system:String>
     <system:String x:Key="Str.Editor.Arrow">箭头</system:String>
     <system:String x:Key="Str.Editor.Line">直线</system:String>

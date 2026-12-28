@@ -1,11 +1,8 @@
 using System;
 using System.Drawing;
-using System.Runtime.InteropServices;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using MaterialDesignThemes.Wpf;
 using Translumo.Utils;
 
 namespace Translumo
@@ -19,7 +16,6 @@ namespace Translumo
         private const double MIN_WIDTH = 320;
         private const double MAX_WIDTH = 900;
         private const double MAX_HEIGHT_RATIO = 0.8;
-        private const int COPY_RESULT_DELAY_MS = 1500;
 
         private readonly Rectangle _capturedArea;
 
@@ -133,6 +129,15 @@ namespace Translumo
             Top = position.Y - margin.Top;
         }
 
+        private void ResizeHandles_OnResizeStarted(object sender, EventArgs e)
+        {
+            _isMovedByUser = true;
+            // The card fills the window from now on
+            Card.Width = double.NaN;
+            Card.MinWidth = 0;
+            Card.MaxWidth = Card.MaxHeight = double.PositiveInfinity;
+        }
+
         private void Card_OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             _isMovedByUser = true;
@@ -170,26 +175,8 @@ namespace Translumo
 
         private void Close_OnClick(object sender, RoutedEventArgs e) => Close();
 
-        private void CopyOriginal_OnClick(object sender, RoutedEventArgs e) => _ = CopyAsync(OriginalText.Text, CopyOriginalButton);
+        private void CopyOriginal_OnClick(object sender, RoutedEventArgs e) => _ = ClipboardHelper.CopyAsync(OriginalText.Text, CopyOriginalButton);
 
-        private void CopyTranslation_OnClick(object sender, RoutedEventArgs e) => _ = CopyAsync(TranslationText.Text, CopyTranslationButton);
-
-        private static async Task CopyAsync(string text, Button button)
-        {
-            var icon = (PackIcon)button.Content;
-            try
-            {
-                Clipboard.SetDataObject(text, true);
-                icon.Kind = PackIconKind.Check;
-            }
-            catch (ExternalException)
-            {
-                // Clipboard is locked by another app
-                icon.Kind = PackIconKind.AlertCircleOutline;
-            }
-
-            await Task.Delay(COPY_RESULT_DELAY_MS);
-            icon.Kind = PackIconKind.ContentCopy;
-        }
+        private void CopyTranslation_OnClick(object sender, RoutedEventArgs e) => _ = ClipboardHelper.CopyAsync(TranslationText.Text, CopyTranslationButton);
     }
 }

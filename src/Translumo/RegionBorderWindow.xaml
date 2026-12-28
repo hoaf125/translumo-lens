@@ -2,11 +2,11 @@
     x:Class="Translumo.RegionBorderWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Translumo.Controls"
     Title="Translumo"
     AllowsTransparency="True"
     Background="Transparent"
     Focusable="False"
-    IsHitTestVisible="False"
     ResizeMode="NoResize"
     ShowActivated="False"
     ShowInTaskbar="False"
@@ -14,8 +14,17 @@
     Topmost="True"
     WindowStartupLocation="Manual"
     WindowStyle="None">
-    <!--  The dark line keeps the light one visible on a light background  -->
-    <Border x:Name="OuterLine" BorderBrush="#59000000">
-        <Border x:Name="InnerLine" BorderBrush="#D9FFFFFF" />
-    </Border>
+    <!--  Clicks inside the region go through completely transparent pixels  -->
+    <Grid>
+        <!--  The dark line keeps the light one visible on a light background  -->
+        <Border x:Name="OuterLine" BorderBrush="#59000000">
+            <Border x:Name="InnerLine" BorderBrush="#D9FFFFFF" />
+        </Border>
+        <controls:ResizeHandles
+            x:Name="Handles"
+            BoundsChanged="Handles_OnBoundsChanged"
+            MinCardHeight="24"
+            MinCardWidth="40"
+            MoveByEdges="True" />
+    </Grid>
 </Window>

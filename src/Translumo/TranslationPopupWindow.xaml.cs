@@ -8,7 +8,7 @@ using Translumo.Utils;
 namespace Translumo
 {
     /// <summary>
-    /// Shows translation progress and then its result, closes on click at any place of the screen
+    /// Shows translation progress and then its result, closes on click at any place of the screen except for the result, which can be selected, copied and resized
     /// </summary>
     public partial class TranslationPopupWindow : Window, ICaptureResultWindow
     {
@@ -22,6 +22,7 @@ namespace Translumo
         // In device independent units, relative to the window
         private Rect _workArea = Rect.Empty;
         private Rect _targetArea;
+        private bool _isResizedByUser;
 
         /// <param name="capturedArea">Captured area in device pixels</param>
         public TranslationPopupWindow(Rectangle capturedArea, double fontSize)
@@ -29,8 +30,9 @@ namespace Translumo
             InitializeComponent();
 
             _capturedArea = capturedArea;
+            Handles.Target = CardHost;
             ResultText.FontSize = fontSize;
-            ResultText.LineHeight = Math.Round(fontSize * 1.45);
+            TextBlock.SetLineHeight(ResultText, Math.Round(fontSize * 1.45));
         }
 
         public void ShowOriginal(string text)
@@ -43,11 +45,12 @@ namespace Translumo
             ResultText.Text = text;
             ProgressPanel.Visibility = Visibility.Collapsed;
             ResultPanel.Visibility = Visibility.Visible;
+            Handles.Visibility = Visibility.Visible;
         }
 
         public void ShowError(string message)
         {
-            ResultText.SetResourceReference(TextBlock.ForegroundProperty, "Ui.ErrorBrush");
+            ResultText.SetResourceReference(ForegroundProperty, "Ui.ErrorBrush");
             ShowTranslation(message);
         }
 
@@ -80,21 +83,39 @@ namespace Translumo
 
         private void PlaceCard(System.Windows.Size size)
         {
-            if (_workArea.IsEmpty || size.Width == 0)
+            if (_workArea.IsEmpty || _isResizedByUser || size.Width == 0)
             {
                 return;
             }
 
             var position = MonitorHelper.GetPositionNextTo(_targetArea, _workArea, size, GAP);
-            Canvas.SetLeft(Card, position.X);
-            Canvas.SetTop(Card, position.Y);
+            Canvas.SetLeft(CardHost, position.X);
+            Canvas.SetTop(CardHost, position.Y);
             Card.Visibility = Visibility.Visible;
+        }
+
+        private void Handles_OnResizeStarted(object sender, EventArgs e)
+        {
+            _isResizedByUser = true;
+            Card.MaxWidth = Card.MaxHeight = double.PositiveInfinity;
         }
 
         private void Window_OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
+            if (ResultPanel.IsVisible && CardHost.IsMouseOver)
+            {
+                return;
+            }
+
             e.Handled = true;
             Close();
+        }
+
+        private void ResultPanel_OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            // The text box would take the wheel for itself
+            ResultPanel.ScrollToVerticalOffset(ResultPanel.VerticalOffset - e.Delta);
+            e.Handled = true;
         }
 
         private void Window_OnPreviewKeyDown(object sender, KeyEventArgs e)
