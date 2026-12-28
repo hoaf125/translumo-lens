@@ -48,6 +48,7 @@ namespace Translumo.Processing
         private TextProcessingConfiguration _textProcessingConfiguration;
 
         private CancellationTokenSource _ctSource;
+        private Task _processingTask = Task.CompletedTask;
         private IScreenCapturer _capturer;
         private IScreenCapturer _onceTimeCapturer;
 
@@ -99,16 +100,18 @@ namespace Translumo.Processing
             }
 
             _lastTranslatedTextTicks = DateTime.UtcNow.Ticks;
-            _ctSource = new CancellationTokenSource();
-            Task.Factory.StartNew(() => TranslateInternal(_ctSource.Token));
+            var ctSource = _ctSource = new CancellationTokenSource();
+            // The previous loop can be still finishing its last iteration, and it uses the same capturer and cache
+            _processingTask = _processingTask.ContinueWith(_ => TranslateInternal(ctSource), CancellationToken.None,
+                TaskContinuationOptions.LongRunning, TaskScheduler.Default);
 
             _chatTextMediator.SendText("Translation started", TextTypes.Info);
         }
 
-        public async Task<OnceTranslationResult> TranslateOnceAsync(RectangleF captureArea, bool keepLineBreaks, Action onCaptured, Action<string> onRecognized,
+        public async Task<OnceTranslationResult> TranslateOnceAsync(RectangleF captureArea, Action onCaptured, Action<string> onRecognized,
             CancellationToken cancellationToken)
         {
-            var text = await Task.Run(() => RecognizeOnce(captureArea, keepLineBreaks, onCaptured, cancellationToken), cancellationToken).ConfigureAwait(false);
+            var text = await Task.Run(() => RecognizeOnce(captureArea, onCaptured, cancellationToken), cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (string.IsNullOrWhiteSpace(text))
             {
@@ -138,8 +141,9 @@ namespace Translumo.Processing
             _chatTextMediator.SendText("Translation finished", TextTypes.Info);
         }
 
-        private void TranslateInternal(CancellationToken cancellationToken)
+        private void TranslateInternal(CancellationTokenSource ctSource)
         {
+            var cancellationToken = ctSource.Token;
             const int MAX_TRANSLATE_TASK_POOL = 4;
             const int SEQUENTIAL_DIFF_LETTERS = 3;
 
@@ -153,6 +157,8 @@ namespace Translumo.Processing
             Guid iterationId;
             IterationType lastIterationType = IterationType.None;
             bool sequentialText = false;
+            bool wasCaptured = false;
+            bool useReliableCapturer = false;
             int clearTextDelayMs = _textProcessingConfiguration.AutoClearTexts
                 ? (int)_textProcessingConfiguration.AutoClearTextsDelayMs * -1
                 : int.MaxValue * -1;
@@ -200,11 +206,11 @@ namespace Translumo.Processing
                 {
                     if (_capturer == null)
                     {
-                        _capturer = _capturerFactory.CreateCapturer(false);
+                        _capturer = _capturerFactory.CreateCapturer(useReliableCapturer);
                         if (_capturer == null)
                         {
                             _chatTextMediator.SendText("Failed to initialize capturer. Please check logs for details", false);
-                            _ctSource.Cancel();
+                            ctSource.Cancel();
                         }
                     }
                 }
@@ -244,6 +250,7 @@ namespace Translumo.Processing
                         }
 
                         byte[] screenshot = _capturer.CaptureScreen();
+                        wasCaptured = true;
                         lastIterationType = IterationType.Short;
                         // The same image gives the same (already handled) text, unless its repeated check is requested
                         if (!sequentialText && lastScreenshot != null && screenshot.AsSpan().SequenceEqual(lastScreenshot))
@@ -301,12 +308,15 @@ namespace Translumo.Processing
 
                         sequentialText = false;
                         //resultLogger.LogResults(detectedResults.Select(res => res.Result), screenshot);
-                        activeTranslationTasks.Add(TranslateTextAsync(bestDetected.Text, iterationId));
+                        activeTranslationTasks.Add(TranslateTextAsync(bestDetected.Text, iterationId, cancellationToken));
                     }
                 }
                 catch (CaptureException ex)
                 {
-                    if (lastIterationType == IterationType.None)
+                    // DirectX captures only the primary monitor, so the other capturer is tried before reporting
+                    var isFallbackAvailable = !wasCaptured && !useReliableCapturer;
+                    useReliableCapturer |= isFallbackAvailable;
+                    if (lastIterationType == IterationType.None && !isFallbackAvailable)
                     {
                         _chatTextMediator.SendText($"Failed to capture screen ({ex.Message})", false);
                         lastIterationType = IterationType.Short;
@@ -333,11 +343,20 @@ namespace Translumo.Processing
                     _logger.LogError(ex, $"Processing iteration failed due to unknown error");
                 }
             }
+
+            lock (_obj)
+            {
+                // The next area can be on another monitor and need another capturer
+                _capturer?.Dispose();
+                _capturer = null;
+                cachedImg?.Dispose();
+            }
+
             _textResultCacheService.Reset();
             _logger.LogTrace("Translation finished");
         }
 
-        private string RecognizeOnce(RectangleF captureArea, bool keepLineBreaks, Action onCaptured, CancellationToken cancellationToken)
+        private string RecognizeOnce(RectangleF captureArea, Action onCaptured, CancellationToken cancellationToken)
         {
             lock (_obj)
             {
@@ -354,8 +373,10 @@ namespace Translumo.Processing
                 onCaptured?.Invoke();
                 cancellationToken.ThrowIfCancellationRequested();
 
+                // Lines of a region are parts of the same sentences, so they are translated together
+                const bool KEEP_LINE_BREAKS = false;
                 // TODO: sometimes one of task (win tts) is not complete long time and translation is not working
-                var detectionTasks = engines.Select(engine => _textProvider.GetTextAsync(engine, screenshot, keepLineBreaks)).ToList();
+                var detectionTasks = engines.Select(engine => _textProvider.GetTextAsync(engine, screenshot, KEEP_LINE_BREAKS)).ToList();
                 var cleanedText = OutlinedTextCleaner.TryClean(screenshot);
                 if (cleanedText == null)
                 {
@@ -363,7 +384,7 @@ namespace Translumo.Processing
                 }
 
                 TextDetectionResult GetCleanedText(IOCREngine engine, byte[] image) =>
-                    _textProvider.GetText(engine, image, keepLineBreaks, cleanedText.IsOnlyCapitals);
+                    _textProvider.GetText(engine, image, KEEP_LINE_BREAKS, cleanedText.IsOnlyCapitals);
 
                 // The original is kept too, because it can be read better when the outline is thin.
                 // The cleaned image is already black and white, there is nothing to preprocess.
@@ -393,9 +414,14 @@ namespace Translumo.Processing
             }
         }
 
-        private async Task TranslateTextAsync(string text, Guid iterationId)
+        private async Task TranslateTextAsync(string text, Guid iterationId, CancellationToken cancellationToken)
         {
             var translation = await _translator.TranslateTextAsync(text).ConfigureAwait(false);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
             if (!string.IsNullOrWhiteSpace(translation) && !_textResultCacheService.IsTranslatedCached(translation, iterationId))
             {
                 Interlocked.Exchange(ref _lastTranslatedTextTicks, DateTime.UtcNow.Ticks);

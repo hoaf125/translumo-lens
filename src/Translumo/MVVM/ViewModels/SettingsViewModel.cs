@@ -82,7 +82,7 @@ namespace Translumo.MVVM.ViewModels
             private set => SetProperty(ref _connectionMessage, value);
         }
 
-        public ICommand TranslateScreenCommand { get; }
+        public ICommand TranslateContinuouslyCommand { get; }
         public ICommand TranslateRegionCommand { get; }
         public ICommand TestConnectionCommand { get; }
         public ICommand OpenAboutCommand { get; }
@@ -119,7 +119,7 @@ namespace Translumo.MVVM.ViewModels
             _logger = logger;
             _translationConfiguration.PropertyChanged += TranslationConfigurationOnPropertyChanged;
 
-            TranslateScreenCommand = new RelayCommand(captureTranslation.TranslateScreen);
+            TranslateContinuouslyCommand = new RelayCommand(captureTranslation.TranslateContinuously);
             TranslateRegionCommand = new RelayCommand(captureTranslation.TranslateRegion);
             TestConnectionCommand = new RelayCommand(() => _ = TestConnectionAsync());
             OpenAboutCommand = new RelayCommand(() => _ = DialogService.ShowDialogAsync(new AboutDialogViewModel() { HasUpdates = HasUpdates }));

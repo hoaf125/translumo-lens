@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Translumo.HotKeys;
 using Translumo.Utils;
 using Color = System.Windows.Media.Color;
 using Point = System.Windows.Point;
@@ -20,6 +21,7 @@ namespace Translumo
         private Point _relativeInitialPos; // The point where the mouse button was clicked down.
 
         private readonly bool _readonlyMode = false;
+        private HotKey _cancelHotKey;
 
         public SelectionAreaWindow()
         {
@@ -158,6 +160,16 @@ namespace Translumo
         private void SelectionAreaWindow_OnSourceInitialized(object sender, EventArgs e)
         {
             MonitorHelper.SetBounds(this, MonitorHelper.GetMonitorUnderCursor());
+            // Continuous translation can be running
+            MonitorHelper.ExcludeFromCapture(this);
+            // Windows doesn't always give the focus to a window opened by a hotkey, and then it doesn't get pressed keys
+            _cancelHotKey = new HotKey(Key.Escape, KeyModifier.None, () => CloseDialog(true));
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _cancelHotKey?.Unregister();
+            base.OnClosed(e);
         }
     }
 }

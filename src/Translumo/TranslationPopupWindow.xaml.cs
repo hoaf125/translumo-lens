@@ -18,19 +18,17 @@ namespace Translumo
         private const double MAX_HEIGHT_RATIO = 0.8;
 
         private readonly Rectangle _capturedArea;
-        private readonly bool _isWholeScreen;
 
         // In device independent units, relative to the window
         private Rect _workArea = Rect.Empty;
         private Rect _targetArea;
 
         /// <param name="capturedArea">Captured area in device pixels</param>
-        public TranslationPopupWindow(Rectangle capturedArea, bool isWholeScreen, double fontSize)
+        public TranslationPopupWindow(Rectangle capturedArea, double fontSize)
         {
             InitializeComponent();
 
             _capturedArea = capturedArea;
-            _isWholeScreen = isWholeScreen;
             ResultText.FontSize = fontSize;
             ResultText.LineHeight = Math.Round(fontSize * 1.45);
         }
@@ -67,7 +65,7 @@ namespace Translumo
             _targetArea = ToLocal(_capturedArea);
 
             var maxWidth = Math.Min(MAX_WIDTH, _workArea.Width - 2 * GAP);
-            Card.MaxWidth = _isWholeScreen ? maxWidth : Math.Clamp(_targetArea.Width, Math.Min(MIN_WIDTH, maxWidth), maxWidth);
+            Card.MaxWidth = Math.Clamp(_targetArea.Width, Math.Min(MIN_WIDTH, maxWidth), maxWidth);
             Card.MaxHeight = _workArea.Height * MAX_HEIGHT_RATIO;
 
             MonitorHelper.SetBounds(this, screen);
@@ -87,11 +85,7 @@ namespace Translumo
                 return;
             }
 
-            var position = _isWholeScreen
-                ? new System.Windows.Point(
-                    Math.Max(_workArea.X + GAP, _workArea.X + (_workArea.Width - size.Width) / 2),
-                    Math.Max(_workArea.Y + GAP, _workArea.Y + (_workArea.Height - size.Height) / 2))
-                : MonitorHelper.GetPositionNextTo(_targetArea, _workArea, size, GAP);
+            var position = MonitorHelper.GetPositionNextTo(_targetArea, _workArea, size, GAP);
             Canvas.SetLeft(Card, position.X);
             Canvas.SetTop(Card, position.Y);
             Card.Visibility = Visibility.Visible;

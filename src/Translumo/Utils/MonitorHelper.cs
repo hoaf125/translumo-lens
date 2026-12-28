@@ -12,6 +12,7 @@ namespace Translumo.Utils
     internal static class MonitorHelper
     {
         private const uint MONITOR_DEFAULTTONEAREST = 2;
+        private const uint WDA_EXCLUDEFROMCAPTURE = 0x11;
         private const uint SWP_NOZORDER = 0x0004;
         private const uint SWP_NOACTIVATE = 0x0010;
 
@@ -53,6 +54,17 @@ namespace Translumo.Utils
 
         [DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint affinity);
+
+        /// <summary>
+        /// Makes the window invisible for screen capturing. The window must already have a handle
+        /// </summary>
+        public static bool ExcludeFromCapture(Window window)
+        {
+            return SetWindowDisplayAffinity(new WindowInteropHelper(window).Handle, WDA_EXCLUDEFROMCAPTURE);
+        }
 
         public static Rectangle GetMonitorUnderCursor()
         {

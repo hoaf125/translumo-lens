@@ -35,7 +35,7 @@ namespace Translumo.Services
             _memoryTrimmer = memoryTrimmer;
             _serviceProvider = serviceProvider;
 
-            hotKeysManager.TranslateScreenKeyPressed += (_, _) => _captureTranslation.TranslateScreen();
+            hotKeysManager.TranslateContinuouslyKeyPressed += (_, _) => _captureTranslation.TranslateContinuously();
             hotKeysManager.TranslateRegionKeyPressed += (_, _) => _captureTranslation.TranslateRegion();
             hotKeysManager.CopyRegionKeyPressed += (_, _) => _captureTranslation.CopyRegion();
             hotKeysManager.SettingVisibilityKeyPressed += (_, _) => ShowHideSettings();
@@ -90,7 +90,7 @@ namespace Translumo.Services
             }
 
             var menu = new ContextMenu() { Style = new Style(typeof(ContextMenu)) };
-            menu.Items.Add(CreateItem("Str.Settings.TranslateScreen", _captureTranslation.TranslateScreen));
+            menu.Items.Add(CreateItem("Str.Settings.TranslateContinuously", _captureTranslation.TranslateContinuously));
             menu.Items.Add(CreateItem("Str.Settings.Region", _captureTranslation.TranslateRegion));
             menu.Items.Add(new Separator() { Style = new Style(typeof(Separator)) });
             menu.Items.Add(CreateItem("Str.Tray.Settings", ShowSettings));

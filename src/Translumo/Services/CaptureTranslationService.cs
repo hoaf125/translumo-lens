@@ -1,15 +1,19 @@
 using System;
 using System.Drawing;
+using System.ComponentModel;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 using Translumo.Configuration;
 using Translumo.Dialog;
+using Translumo.HotKeys;
 using Translumo.MVVM.ViewModels;
 using Translumo.Processing;
 using Translumo.Processing.Exceptions;
@@ -20,53 +24,118 @@ using Translumo.Utils;
 namespace Translumo.Services
 {
     /// <summary>
-    /// Captures the screen or its region on demand and shows the translation in a popup or copies the image to the clipboard
+    /// Captures a region on demand and shows its translation once or continuously, or copies its image to the clipboard
     /// </summary>
     public class CaptureTranslationService
     {
-        // Closed windows stay on the screen for a while because of the system closing animation
-        private const int WINDOW_CLOSING_DELAY_MS = 250;
+        // Closed windows stay on the screen for a while
         private const int OVERLAY_CLOSING_DELAY_MS = 60;
         private const int MIN_AREA_SIZE = 5;
+        private const int SELECTION_ESCAPE_DELAY_MS = 300;
 
         private readonly IProcessingService _processingService;
         private readonly ICapturerFactory _capturerFactory;
         private readonly DialogService _dialogService;
         private readonly ChatWindowConfiguration _windowConfiguration;
+        private readonly ScreenCaptureConfiguration _captureConfiguration;
         private readonly ILogger _logger;
 
         private TranslationPopupWindow _popup;
         // Unlike the popup, it stays opened until the user closes it or translates something else
         private RegionResultWindow _resultWindow;
+        // Opened while continuous translation is running
+        private ContinuousTranslationWindow _continuousWindow;
+        private long _selectionClosedAt;
         private CancellationTokenSource _cancellation;
 
         public CaptureTranslationService(IProcessingService processingService, ICapturerFactory capturerFactory, DialogService dialogService,
-            ChatWindowConfiguration windowConfiguration, ILogger<CaptureTranslationService> logger)
+            ChatWindowConfiguration windowConfiguration, ScreenCaptureConfiguration captureConfiguration, ChatUITextMediator textMediator,
+            ILogger<CaptureTranslationService> logger)
         {
             _processingService = processingService;
             _capturerFactory = capturerFactory;
             _dialogService = dialogService;
             _windowConfiguration = windowConfiguration;
+            _captureConfiguration = captureConfiguration;
             _logger = logger;
+
+            textMediator.TextRaised += (_, e) => _continuousWindow?.AddText(e.Text, e.TextType);
+            textMediator.ClearTextsRaised += (_, _) => _continuousWindow?.ClearTexts();
         }
 
-        public async void TranslateScreen()
+        /// <summary>
+        /// Starts translating the selected region every time its text changes, or stops if it is already running
+        /// </summary>
+        public void TranslateContinuously()
         {
-            if (_dialogService.WindowIsOpened<SelectionAreaWindow>())
+            if (_continuousWindow != null)
+            {
+                _continuousWindow.Close();
+                return;
+            }
+
+            if (!TrySelectRegion(out var area))
             {
                 return;
             }
 
-            var area = MonitorHelper.GetMonitorUnderCursor();
-            var delayMs = CloseOwnWindows();
-            await TranslateAsync(area, true, delayMs);
+            _resultWindow?.Close();
+            _resultWindow = null;
+            _captureConfiguration.CaptureArea = area;
+            var border = new RegionBorderWindow(area);
+            _continuousWindow = new ContinuousTranslationWindow(area, _windowConfiguration.FontSize);
+            EscapeKeyListener escapeListener = null;
+            _continuousWindow.Closed += (_, _) =>
+            {
+                escapeListener?.Dispose();
+                _continuousWindow = null;
+                border.Close();
+                if (_processingService.IsStarted)
+                {
+                    _processingService.StopProcessing();
+                }
+            };
+            border.Show();
+            _continuousWindow.Show();
+            try
+            {
+                escapeListener = new EscapeKeyListener((HwndSource)PresentationSource.FromVisual(_continuousWindow), StopByEscape);
+            }
+            catch (Win32Exception ex)
+            {
+                // Translation can be still stopped by the shortcut or the close button
+                _logger.LogError(ex, "Failed to listen for Esc");
+            }
+
+            _processingService.StartProcessing();
+        }
+
+        private void StopByEscape()
+        {
+            // Esc closes the selection or another window of the app first. The selection can be already closed when this is called
+            if (_dialogService.WindowIsOpened<SelectionAreaWindow>()
+                || Environment.TickCount64 - _selectionClosedAt < SELECTION_ESCAPE_DELAY_MS
+                || Application.Current.Windows.OfType<Window>().Any(window => window.IsActive))
+            {
+                return;
+            }
+
+            // The window can't be closed while it is handling a message
+            var continuousWindow = _continuousWindow;
+            Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                if (continuousWindow != null && continuousWindow == _continuousWindow)
+                {
+                    continuousWindow.Close();
+                }
+            });
         }
 
         public async void TranslateRegion()
         {
             if (TrySelectRegion(out var area))
             {
-                await TranslateAsync(area, false, OVERLAY_CLOSING_DELAY_MS);
+                await TranslateAsync(area);
             }
         }
 
@@ -90,7 +159,7 @@ namespace Translumo.Services
                 isCopied = true;
 
                 var editor = new ImageEditorWindow(image, area);
-                editor.Show();
+                ShowWindow(editor);
                 editor.Activate();
             }
             catch (Exception ex)
@@ -98,8 +167,8 @@ namespace Translumo.Services
                 _logger.LogError(ex, "Failed to copy or edit captured area");
 
                 _popup?.Close();
-                _popup = new TranslationPopupWindow(area, false, _windowConfiguration.FontSize);
-                _popup.Show();
+                _popup = new TranslationPopupWindow(area, _windowConfiguration.FontSize);
+                ShowWindow(_popup);
                 _popup.Activate();
                 _popup.ShowError(ex is CaptureException
                     ? GetErrorMessage(ex)
@@ -123,7 +192,9 @@ namespace Translumo.Services
         {
             area = Rectangle.Empty;
             CloseOwnWindows();
-            if (_dialogService.ShowWindowDialog<SelectionAreaWindow>(out var window) != true)
+            var isSelected = _dialogService.ShowWindowDialog<SelectionAreaWindow>(out var window) == true;
+            _selectionClosedAt = Environment.TickCount64;
+            if (!isSelected)
             {
                 return false;
             }
@@ -133,7 +204,7 @@ namespace Translumo.Services
             return area.Width >= MIN_AREA_SIZE && area.Height >= MIN_AREA_SIZE;
         }
 
-        private async Task TranslateAsync(Rectangle area, bool isWholeScreen, int delayMs)
+        private async Task TranslateAsync(Rectangle area)
         {
             _cancellation?.Cancel();
             var cancellation = _cancellation = new CancellationTokenSource();
@@ -146,11 +217,11 @@ namespace Translumo.Services
             {
                 if (window == null)
                 {
-                    Window created = !isWholeScreen && _windowConfiguration.KeepRegionResult
+                    Window created = _windowConfiguration.KeepRegionResult
                         ? _resultWindow = CreateResultWindow(area, cancellation.Token)
-                        : _popup = new TranslationPopupWindow(area, isWholeScreen, _windowConfiguration.FontSize);
+                        : _popup = new TranslationPopupWindow(area, _windowConfiguration.FontSize);
                     created.Closed += (_, _) => cancellation.Cancel();
-                    created.Show();
+                    ShowWindow(created);
                     created.Activate();
                     window = (ICaptureResultWindow)created;
                 }
@@ -168,11 +239,10 @@ namespace Translumo.Services
 
             try
             {
-                await Task.Delay(delayMs, cancellation.Token);
+                await Task.Delay(OVERLAY_CLOSING_DELAY_MS, cancellation.Token);
 
-                // Lines of a region are parts of the same sentences, so they are translated together. Lines of the whole screen are unrelated
-                var result = await _processingService.TranslateOnceAsync(area, isWholeScreen,
-                    () => InvokeIfActual(() => GetWindow()), text => InvokeIfActual(() => GetWindow().ShowOriginal(text)), cancellation.Token);
+                var result = await _processingService.TranslateOnceAsync(area, () => InvokeIfActual(() => GetWindow()),
+                    text => InvokeIfActual(() => GetWindow().ShowOriginal(text)), cancellation.Token);
                 if (result.HasText)
                 {
                     GetWindow().ShowTranslation(result.Translation);
@@ -227,12 +297,22 @@ namespace Translumo.Services
             }
         }
 
-        private int CloseOwnWindows()
+        private void ShowWindow(Window window)
+        {
+            // Otherwise continuous translation would translate also the text of this window
+            if (_continuousWindow != null)
+            {
+                window.SourceInitialized += (_, _) => MonitorHelper.ExcludeFromCapture(window);
+            }
+
+            window.Show();
+        }
+
+        private void CloseOwnWindows()
         {
             _popup?.Close();
             _popup = null;
-
-            return _dialogService.CloseWindow<SettingsViewModel>() ? WINDOW_CLOSING_DELAY_MS : OVERLAY_CLOSING_DELAY_MS;
+            _dialogService.CloseWindow<SettingsViewModel>();
         }
 
         private static string GetErrorMessage(Exception exception)

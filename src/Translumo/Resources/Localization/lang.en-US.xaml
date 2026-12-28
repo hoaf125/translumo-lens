@@ -20,6 +20,7 @@
 
     <!--  Translation popup and settings window  -->
     <system:String x:Key="Str.Popup.Translating">Translating...</system:String>
+    <system:String x:Key="Str.Popup.WaitingForText">Waiting for text...</system:String>
     <system:String x:Key="Str.Popup.NoText">No text was found</system:String>
     <system:String x:Key="Str.Popup.RecognitionFailed">Text recognition failed ({0}). Check text recognition in the settings.</system:String>
     <system:String x:Key="Str.Popup.CaptureFailed">Failed to capture the screen: {0}</system:String>
@@ -46,8 +47,8 @@
     <system:String x:Key="Str.Editor.Save">Save (Ctrl+S)</system:String>
     <system:String x:Key="Str.Editor.SaveFailed">Failed to save the image: {0}</system:String>
     <system:String x:Key="Str.Editor.CloseQuestion">The changes are not copied or saved. Close the editor anyway?</system:String>
-    <system:String x:Key="Str.Settings.TranslateScreen">Translate screen</system:String>
-    <system:String x:Key="Str.Settings.Region">Region</system:String>
+    <system:String x:Key="Str.Settings.TranslateContinuously">Translate region continuously</system:String>
+    <system:String x:Key="Str.Settings.Region">Translate region once</system:String>
     <system:String x:Key="Str.Settings.TranslateFrom">Translate from</system:String>
     <system:String x:Key="Str.Settings.TranslateTo">Translate to</system:String>
     <system:String x:Key="Str.Settings.Engine">Translation engine</system:String>
@@ -59,7 +60,7 @@
     <system:String x:Key="Str.Settings.TestConnection">Test connection</system:String>
     <system:String x:Key="Str.Settings.Connecting">Connecting...</system:String>
     <system:String x:Key="Str.Settings.Connected">Connected, answered in {0:0.0} s</system:String>
-    <system:String x:Key="Str.Settings.ScreenShortcut">Screen shortcut</system:String>
+    <system:String x:Key="Str.Settings.ContinuousShortcut">Continuous translation shortcut</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">Region shortcut</system:String>
     <system:String x:Key="Str.Settings.KeepRegionResult">Keep region result, show original text</system:String>
     <system:String x:Key="Str.Settings.CopyShortcut">Copy and edit region as image</system:String>

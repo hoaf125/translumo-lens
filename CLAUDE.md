@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Translumo is a Windows-only real-time screen translator (C#, WPF, .NET 8, x64). On a hotkey it captures the screen or a selected region, runs OCR, translates the text and shows it in a popup, mainly for games.
+Translumo is a Windows-only real-time screen translator (C#, WPF, .NET 8, x64). On a hotkey it captures a selected region (once or continuously), runs OCR, translates the text and shows it in a popup, mainly for games.
 
 ## Build
 
@@ -42,16 +42,17 @@ The app has no main window: `ShutdownMode` is `OnExplicitShutdown` and only one 
 - `CaptureTranslationService.CopyRegion` captures a region, puts it on the clipboard as PNG and DIB (`CopyToClipboardAsync`), then opens it in `ImageEditorWindow`. Don't use `Clipboard.SetImage`: some apps can't read its formats.
 - `ImageEditorWindow` works like the editor of Lightshot Pro, but shares no code with it, because its license forbids that. `ImageEditorCanvas` keeps the image unchanged and a list of drawings in image pixels over it, so undo only removes the last one. The clipboard changes only when the user copies the result, which also closes the editor; closing it otherwise asks if there are changes that were not copied or saved.
 - `IProcessingService.TranslateOnceAsync` captures with BitBlt first, runs all engines, picks the best score and translates. If `OutlinedTextCleaner` finds outlined letters (visible only by their outline, or on a detailed background like in comics and subtitles), the engines also read a cleaned and straightened copy of the image. Ordinary text is cleaned too if it has only capitals, because handwritten capitals are often taken for small letters; letters lower than 30 px are enlarged first. If all letters are capitals, EasyOCR reads only capitals, up to three times (as is, then without digits and dots in two thinner versions unless there are numbers, see `CapitalReadingMerger`), results with small letters get a lower score, and digits in words are replaced if other results agree on a letter (`CapitalTextCorrector`). Windows OCR skips random words, so it reads the cleaned text in two sizes, and a cleaned result that contains another one plus more text wins. A noticeably longer text wins over a slightly better score, because the score ignores missing lines.
-- Lines of a region are joined before translation, lines of the whole screen are kept. The saved `KeepFormatting` affects only the unused translation loop.
+- `CaptureTranslationService.TranslateContinuously` starts or stops the translation loop for a selected region and shows its messages in `ContinuousTranslationWindow`; closing the window stops the loop. The window never takes the focus, so `EscapeKeyListener` notices Esc through raw input to stop the loop; a hotkey would take Esc away from the game. `RegionBorderWindow` marks the region with a line drawn just outside of it. While it is open, windows of the app are hidden from capturing (`MonitorHelper.ExcludeFromCapture`), otherwise the loop would translate them.
+- Lines of a region are joined before translation. The saved `KeepFormatting` affects only the translation loop.
 - Areas passed between these classes are in device pixels; `MonitorHelper` works with them too.
 
 ## Translation loop
 
-Continuous translation. Nothing in the UI starts it now and nothing subscribes to its `IChatTextMediator` messages.
+Continuous translation of `ScreenCaptureConfiguration.CaptureArea`. Its messages come through `IChatTextMediator`; one-time translation also sends engine failures there. A new loop starts only after the previous one has finished.
 
 `TranslationProcessingService.TranslateInternal` runs on a background thread:
 
-1. Capture the screen (DirectX, falling back to BitBlt). If the image is unchanged, skip the rest; the text cache is kept alive only while the image contains text, so a line that disappears and returns is translated again.
+1. Capture the screen (DirectX, falling back to BitBlt, also when the area is not on the primary monitor). If the image is unchanged, skip the rest; the text cache is kept alive only while the image contains text, so a line that disappears and returns is translated again.
 2. Run only the engine with the highest `PrimaryPriority`. Stop here if the text is invalid or cached.
 3. Run the remaining engines in parallel on the same screenshot. A failing engine is reported once and ignored.
 4. Pick the highest ML validity score; three or more identical results win outright.
@@ -84,5 +85,5 @@ The delays and similarity/score thresholds are interdependent tuning values. Don
 ## Unused code
 
 - `MainWindow.xaml` and its code-behind are excluded from the build.
-- Nothing opens `UI/TranslationOverlay` (the Anki export window). The live popup is `TranslationPopupWindow`.
+- Nothing opens `UI/TranslationOverlay` (the Anki export window). The live windows are `TranslationPopupWindow`, `RegionResultWindow` and `ContinuousTranslationWindow`.
 - Most of `ChatWindowConfiguration` belonged to the removed chat window; only `FontSize`, `KeepRegionResult` and `TextProcessing` are still used.

@@ -20,6 +20,7 @@
 
     <!--  Translation popup and settings window  -->
     <system:String x:Key="Str.Popup.Translating">正在翻译...</system:String>
+    <system:String x:Key="Str.Popup.WaitingForText">正在等待文字...</system:String>
     <system:String x:Key="Str.Popup.NoText">未找到文字</system:String>
     <system:String x:Key="Str.Popup.RecognitionFailed">文字识别失败（{0}）。请在设置中检查文字识别。</system:String>
     <system:String x:Key="Str.Popup.CaptureFailed">截屏失败：{0}</system:String>
@@ -46,8 +47,8 @@
     <system:String x:Key="Str.Editor.Save">保存 (Ctrl+S)</system:String>
     <system:String x:Key="Str.Editor.SaveFailed">无法保存图片：{0}</system:String>
     <system:String x:Key="Str.Editor.CloseQuestion">更改尚未复制或保存。仍要关闭编辑器吗？</system:String>
-    <system:String x:Key="Str.Settings.TranslateScreen">翻译屏幕</system:String>
-    <system:String x:Key="Str.Settings.Region">区域</system:String>
+    <system:String x:Key="Str.Settings.TranslateContinuously">持续翻译区域</system:String>
+    <system:String x:Key="Str.Settings.Region">翻译一次区域</system:String>
     <system:String x:Key="Str.Settings.TranslateFrom">源语言</system:String>
     <system:String x:Key="Str.Settings.TranslateTo">目标语言</system:String>
     <system:String x:Key="Str.Settings.Engine">翻译引擎</system:String>
@@ -59,7 +60,7 @@
     <system:String x:Key="Str.Settings.TestConnection">测试连接</system:String>
     <system:String x:Key="Str.Settings.Connecting">正在连接...</system:String>
     <system:String x:Key="Str.Settings.Connected">已连接，响应时间 {0:0.0} 秒</system:String>
-    <system:String x:Key="Str.Settings.ScreenShortcut">屏幕快捷键</system:String>
+    <system:String x:Key="Str.Settings.ContinuousShortcut">持续翻译快捷键</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">区域快捷键</system:String>
     <system:String x:Key="Str.Settings.KeepRegionResult">保留区域翻译结果并显示原文</system:String>
     <system:String x:Key="Str.Settings.CopyShortcut">将区域复制为图片并编辑</system:String>

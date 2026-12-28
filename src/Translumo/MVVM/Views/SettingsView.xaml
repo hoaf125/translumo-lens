@@ -39,7 +39,7 @@
                     <Button
                         Height="44"
                         Margin="0,0,10,0"
-                        Command="{Binding TranslateScreenCommand}"
+                        Command="{Binding TranslateContinuouslyCommand}"
                         Style="{StaticResource Ui.PrimaryButton}">
                         <StackPanel Orientation="Horizontal">
                             <wpf:PackIcon
@@ -47,8 +47,8 @@
                                 Height="18"
                                 Margin="0,0,8,0"
                                 VerticalAlignment="Center"
-                                Kind="Monitor" />
-                            <TextBlock FontWeight="SemiBold" Text="{DynamicResource Str.Settings.TranslateScreen}" />
+                                Kind="Autorenew" />
+                            <TextBlock FontWeight="SemiBold" Text="{DynamicResource Str.Settings.TranslateContinuously}" />
                         </StackPanel>
                     </Button>
                     <Button
@@ -144,10 +144,10 @@
                 </Border>
                 <Border Style="{StaticResource Ui.Card}">
                     <StackPanel>
-                        <HeaderedContentControl Header="{DynamicResource Str.Settings.ScreenShortcut}" Style="{StaticResource Ui.Row}">
-                            <controls:ShortcutEditor AutomationProperties.Name="{DynamicResource Str.Settings.ScreenShortcut}"
+                        <HeaderedContentControl Header="{DynamicResource Str.Settings.ContinuousShortcut}" Style="{StaticResource Ui.Row}">
+                            <controls:ShortcutEditor AutomationProperties.Name="{DynamicResource Str.Settings.ContinuousShortcut}"
                                 BeginEditCommand="{Binding DataContext.Hotkeys.EnterEditModeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                DataContext="{Binding Hotkeys.TranslateScreen}"
+                                DataContext="{Binding Hotkeys.TranslateContinuously}"
                                 EndEditCommand="{Binding DataContext.Hotkeys.ExitEditModeCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                         </HeaderedContentControl>
                         <Border Style="{StaticResource Ui.Divider}" />

@@ -17,6 +17,7 @@
     ResizeMode="NoResize"
     ShowInTaskbar="False"
     SourceInitialized="SelectionAreaWindow_OnSourceInitialized"
+    Topmost="True"
     WindowStartupLocation="Manual"
     WindowStyle="None"
     mc:Ignorable="d">

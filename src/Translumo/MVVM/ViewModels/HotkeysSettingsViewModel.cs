@@ -12,7 +12,7 @@ namespace Translumo.MVVM.ViewModels
 {
     public class HotkeysSettingsViewModel
     {
-        public HotKeyModel TranslateScreen { get; }
+        public HotKeyModel TranslateContinuously { get; }
         public HotKeyModel TranslateRegion { get; }
         public HotKeyModel CopyRegion { get; }
         public HotKeyModel SettingVisibility { get; }
@@ -29,8 +29,8 @@ namespace Translumo.MVVM.ViewModels
             this._configuration = hotKeysServiceManager.Configuration;
             this._serviceManager = hotKeysServiceManager;
 
-            TranslateScreen = CreateModel(_configuration.TranslateScreenKey, _configuration.TranslateScreenGamepadKey,
-                nameof(_configuration.TranslateScreenKey), nameof(_configuration.TranslateScreenGamepadKey));
+            TranslateContinuously = CreateModel(_configuration.TranslateContinuouslyKey, _configuration.TranslateContinuouslyGamepadKey,
+                nameof(_configuration.TranslateContinuouslyKey), nameof(_configuration.TranslateContinuouslyGamepadKey));
             TranslateRegion = CreateModel(_configuration.TranslateRegionKey, _configuration.TranslateRegionGamepadKey,
                 nameof(_configuration.TranslateRegionKey), nameof(_configuration.TranslateRegionGamepadKey));
             CopyRegion = CreateModel(_configuration.CopyRegionKey, _configuration.CopyRegionGamepadKey,
@@ -38,7 +38,7 @@ namespace Translumo.MVVM.ViewModels
             SettingVisibility = CreateModel(_configuration.SettingVisibilityKey, _configuration.SettingVisibilityGamepadKey,
                 nameof(_configuration.SettingVisibilityKey), nameof(_configuration.SettingVisibilityGamepadKey));
 
-            _models = new[] { TranslateScreen, TranslateRegion, CopyRegion, SettingVisibility };
+            _models = new[] { TranslateContinuously, TranslateRegion, CopyRegion, SettingVisibility };
             _models.ForEach(m => m.PropertyChanged += OnPropertyChanged);
             UpdateAvailability();
         }

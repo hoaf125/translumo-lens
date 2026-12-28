@@ -1,0 +1,21 @@
+<Window
+    x:Class="Translumo.RegionBorderWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Translumo"
+    AllowsTransparency="True"
+    Background="Transparent"
+    Focusable="False"
+    IsHitTestVisible="False"
+    ResizeMode="NoResize"
+    ShowActivated="False"
+    ShowInTaskbar="False"
+    SourceInitialized="Window_OnSourceInitialized"
+    Topmost="True"
+    WindowStartupLocation="Manual"
+    WindowStyle="None">
+    <!--  The dark line keeps the light one visible on a light background  -->
+    <Border x:Name="OuterLine" BorderBrush="#59000000">
+        <Border x:Name="InnerLine" BorderBrush="#D9FFFFFF" />
+    </Border>
+</Window>

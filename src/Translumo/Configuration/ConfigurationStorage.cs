@@ -54,7 +54,7 @@ namespace Translumo.Configuration
                 _logger.LogTrace($"Loading configuration from '{confPath}'");
                 using (FileStream fs = new FileStream(confPath, FileMode.Open))
                 {
-                    var decryptedConfig = DropRemovedEngines(_encryptionService.Decrypt(fs, ENCRYPTION_PASSWORD));
+                    var decryptedConfig = RenameHotkeys(DropRemovedEngines(_encryptionService.Decrypt(fs, ENCRYPTION_PASSWORD)));
                     using (var textReader = new StringReader(decryptedConfig))
                     {
                         savedConfigs = serializer.Deserialize(textReader) as List<object>;
@@ -148,6 +148,14 @@ namespace Translumo.Configuration
             configuration = configuration.Replace("<Translator>Papago</Translator>", "<Translator>Google</Translator>");
 
             return Regex.Replace(configuration, @"\s*<OcrConfiguration xsi:type=""TesseractOCRConfiguration"">.*?</OcrConfiguration>", string.Empty, RegexOptions.Singleline);
+        }
+
+        /// <summary>
+        /// Continuous translation replaced translation of the whole screen and took its shortcut
+        /// </summary>
+        private static string RenameHotkeys(string configuration)
+        {
+            return Regex.Replace(configuration, @"(?<=</?)TranslateScreen(?=(Gamepad)?Key\b)", "TranslateContinuously");
         }
 
         private string GetConfigurationPath()

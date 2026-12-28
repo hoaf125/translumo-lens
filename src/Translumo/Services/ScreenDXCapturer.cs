@@ -58,6 +58,10 @@ namespace Translumo.Services
             //Get front buffer of the adapter
             _output = _adapter.GetOutput(0);
             _output1 = _output.QueryInterface<Output1>();
+            if (_output.Description.DesktopBounds.Left != 0 || _output.Description.DesktopBounds.Top != 0)
+            {
+                throw new CaptureException("The first output is not the primary monitor");
+            }
 
             // Width/Height of desktop to capture
             _width = _output.Description.DesktopBounds.Right;

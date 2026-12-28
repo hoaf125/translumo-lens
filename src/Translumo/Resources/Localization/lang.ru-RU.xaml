@@ -20,6 +20,7 @@
 
     <!--  Translation popup and settings window  -->
     <system:String x:Key="Str.Popup.Translating">Перевод...</system:String>
+    <system:String x:Key="Str.Popup.WaitingForText">Ожидание текста...</system:String>
     <system:String x:Key="Str.Popup.NoText">Текст не найден</system:String>
     <system:String x:Key="Str.Popup.RecognitionFailed">Не удалось распознать текст ({0}). Проверьте распознавание текста в настройках.</system:String>
     <system:String x:Key="Str.Popup.CaptureFailed">Не удалось захватить экран: {0}</system:String>
@@ -46,8 +47,8 @@
     <system:String x:Key="Str.Editor.Save">Сохранить (Ctrl+S)</system:String>
     <system:String x:Key="Str.Editor.SaveFailed">Не удалось сохранить изображение: {0}</system:String>
     <system:String x:Key="Str.Editor.CloseQuestion">Изменения не скопированы и не сохранены. Всё равно закрыть редактор?</system:String>
-    <system:String x:Key="Str.Settings.TranslateScreen">Перевести экран</system:String>
-    <system:String x:Key="Str.Settings.Region">Область</system:String>
+    <system:String x:Key="Str.Settings.TranslateContinuously">Переводить область непрерывно</system:String>
+    <system:String x:Key="Str.Settings.Region">Перевести один раз</system:String>
     <system:String x:Key="Str.Settings.TranslateFrom">Переводить с</system:String>
     <system:String x:Key="Str.Settings.TranslateTo">Переводить на</system:String>
     <system:String x:Key="Str.Settings.Engine">Переводчик</system:String>
@@ -59,7 +60,7 @@
     <system:String x:Key="Str.Settings.TestConnection">Проверить подключение</system:String>
     <system:String x:Key="Str.Settings.Connecting">Подключение...</system:String>
     <system:String x:Key="Str.Settings.Connected">Подключено, ответ за {0:0.0} с</system:String>
-    <system:String x:Key="Str.Settings.ScreenShortcut">Клавиши для экрана</system:String>
+    <system:String x:Key="Str.Settings.ContinuousShortcut">Клавиши для непрерывного перевода</system:String>
     <system:String x:Key="Str.Settings.RegionShortcut">Клавиши для области</system:String>
     <system:String x:Key="Str.Settings.KeepRegionResult">Не закрывать перевод области, показывать оригинал</system:String>
     <system:String x:Key="Str.Settings.CopyShortcut">Копировать и редактировать область как изображение</system:String>

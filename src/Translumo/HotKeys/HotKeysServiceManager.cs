@@ -10,7 +10,7 @@ namespace Translumo.HotKeys
 {
     public class HotKeysServiceManager
     {
-        public event EventHandler TranslateScreenKeyPressed;
+        public event EventHandler TranslateContinuouslyKeyPressed;
         public event EventHandler TranslateRegionKeyPressed;
         public event EventHandler CopyRegionKeyPressed;
         public event EventHandler SettingVisibilityKeyPressed;
@@ -32,7 +32,7 @@ namespace Translumo.HotKeys
             this.GamepadHotkeysEnabled = controllerService.TryChangeListenState(true);
             this._keyNamesLink = new[]
             {
-                (nameof(configuration.TranslateScreenKey), nameof(configuration.TranslateScreenGamepadKey)),
+                (nameof(configuration.TranslateContinuouslyKey), nameof(configuration.TranslateContinuouslyGamepadKey)),
                 (nameof(configuration.TranslateRegionKey), nameof(configuration.TranslateRegionGamepadKey)),
                 (nameof(configuration.CopyRegionKey), nameof(configuration.CopyRegionGamepadKey)),
                 (nameof(configuration.SettingVisibilityKey), nameof(configuration.SettingVisibilityGamepadKey)),
@@ -148,9 +148,9 @@ namespace Translumo.HotKeys
                 .gamepadActionName;
         }
 
-        private void OnTranslateScreenPressed()
+        private void OnTranslateContinuouslyPressed()
         {
-            TranslateScreenKeyPressed?.Invoke(this, EventArgs.Empty);
+            TranslateContinuouslyKeyPressed?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnTranslateRegionPressed()
@@ -173,8 +173,8 @@ namespace Translumo.HotKeys
             return new Dictionary<string, HotKey>()
             {
                 {
-                    nameof(configuration.TranslateScreenKey), new HotKey(configuration.TranslateScreenKey.Key,
-                        configuration.TranslateScreenKey.KeyModifier, OnTranslateScreenPressed)
+                    nameof(configuration.TranslateContinuouslyKey), new HotKey(configuration.TranslateContinuouslyKey.Key,
+                        configuration.TranslateContinuouslyKey.KeyModifier, OnTranslateContinuouslyPressed)
                 },
                 {
                     nameof(configuration.TranslateRegionKey), new HotKey(configuration.TranslateRegionKey.Key,
@@ -195,7 +195,7 @@ namespace Translumo.HotKeys
         {
             return new Dictionary<string, GamepadHotKey>()
             {
-                { nameof(configuration.TranslateScreenGamepadKey), new GamepadHotKey(configuration.TranslateScreenGamepadKey.Key, OnTranslateScreenPressed) },
+                { nameof(configuration.TranslateContinuouslyGamepadKey), new GamepadHotKey(configuration.TranslateContinuouslyGamepadKey.Key, OnTranslateContinuouslyPressed) },
                 { nameof(configuration.TranslateRegionGamepadKey), new GamepadHotKey(configuration.TranslateRegionGamepadKey.Key, OnTranslateRegionPressed) },
                 { nameof(configuration.CopyRegionGamepadKey), new GamepadHotKey(configuration.CopyRegionGamepadKey.Key, OnCopyRegionPressed) },
                 { nameof(configuration.SettingVisibilityGamepadKey), new GamepadHotKey(configuration.SettingVisibilityGamepadKey.Key, OnSettingVisibilityPressed) }

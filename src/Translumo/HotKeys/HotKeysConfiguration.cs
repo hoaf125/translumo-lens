@@ -8,22 +8,22 @@ namespace Translumo.HotKeys
     {
         public static HotKeysConfiguration Default => new HotKeysConfiguration()
         {
-            TranslateScreenKey = new HotKeyInfo(Key.T, KeyModifier.Ctrl | KeyModifier.Alt),
+            TranslateContinuouslyKey = new HotKeyInfo(Key.T, KeyModifier.Ctrl | KeyModifier.Alt),
             TranslateRegionKey = new HotKeyInfo(Key.Q, KeyModifier.Ctrl),
             CopyRegionKey = new HotKeyInfo(Key.C, KeyModifier.Ctrl | KeyModifier.Alt),
             SettingVisibilityKey = new HotKeyInfo(Key.G, KeyModifier.Alt),
-            TranslateScreenGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None),
+            TranslateContinuouslyGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None),
             TranslateRegionGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None),
             CopyRegionGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None),
             SettingVisibilityGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None)
         };
 
-        public HotKeyInfo TranslateScreenKey
+        public HotKeyInfo TranslateContinuouslyKey
         {
-            get => _translateScreenKey;
+            get => _translateContinuouslyKey;
             set
             {
-                SetProperty(ref _translateScreenKey, value);
+                SetProperty(ref _translateContinuouslyKey, value);
             }
         }
 
@@ -54,12 +54,12 @@ namespace Translumo.HotKeys
             }
         }
 
-        public GamepadHotKeyInfo TranslateScreenGamepadKey
+        public GamepadHotKeyInfo TranslateContinuouslyGamepadKey
         {
-            get => _translateScreenGamepadKey;
+            get => _translateContinuouslyGamepadKey;
             set
             {
-                SetProperty(ref _translateScreenGamepadKey, value);
+                SetProperty(ref _translateContinuouslyGamepadKey, value);
             }
         }
 
@@ -90,11 +90,11 @@ namespace Translumo.HotKeys
             }
         }
 
-        private HotKeyInfo _translateScreenKey;
+        private HotKeyInfo _translateContinuouslyKey;
         private HotKeyInfo _translateRegionKey;
         private HotKeyInfo _copyRegionKey;
         private HotKeyInfo _settingVisibilityKey;
-        private GamepadHotKeyInfo _translateScreenGamepadKey;
+        private GamepadHotKeyInfo _translateContinuouslyGamepadKey;
         private GamepadHotKeyInfo _translateRegionGamepadKey;
         private GamepadHotKeyInfo _copyRegionGamepadKey;
         private GamepadHotKeyInfo _settingVisibilityGamepadKey;

@@ -9,7 +9,8 @@ Translumo Lens is a fork of [Translumo](https://github.com/ramjke/Translumo) by 
 
 ## Features
 
-- **Translate the whole screen or a region.** Press a shortcut and the translation appears over the original text. One click closes it.
+- **Translate a region once.** Press a shortcut and the translation appears next to the original text. One click closes it.
+- **Translate a region continuously.** Select where subtitles or dialogs appear, and every new text there is translated until you stop it.
 - **Fix and translate again.** Keep the original text next to the translation, correct wrongly recognized words and translate again without a new capture.
 - **Your choice of translator.** Google Translate works without setup. DeepL, Yandex Translate and local AI models are supported too.
 - **Better recognition of comics and subtitles.** Outlined and handwritten-style letters are cleaned up before recognition. If both recognition engines are on, the better result is used.
@@ -21,7 +22,7 @@ Translumo Lens is a fork of [Translumo](https://github.com/ramjke/Translumo) by 
 
 | | Translumo Lens |
 |---|---|
-| Translation | On request, shown over the captured text, instead of continuously in a separate window |
+| Translation | Once on request, or continuously, shown next to the captured text |
 | Translators | Adds local AI models with an OpenAI-compatible API |
 | Text recognition | Adds cleanup of outlined text and handwritten capitals |
 | Region result | Can stay open with the editable original text |
@@ -66,14 +67,20 @@ The first start builds the app and downloads about 400 MB of recognition files. 
 | Shortcut | Action |
 |---|---|
 | **Ctrl+Q** | Select a region and translate it |
-| **Ctrl+Alt+T** | Translate the whole screen the mouse is on |
+| **Ctrl+Alt+T** | Select a region and translate it continuously; press again to stop |
 | **Ctrl+Alt+C** | Select a region, copy it as an image and edit it |
 | **Alt+G** | Open the settings |
 
-Click anywhere or press **Esc** to close a translation. All shortcuts can be changed in the settings.
+Press **Esc** while selecting a region to cancel. Click anywhere or press **Esc** to close a single translation. All shortcuts can be changed in the settings.
 
 > [!TIP]
 > Select as little around the text as possible. Recognition is faster and picks up fewer random letters from the background.
+
+### Translate continuously
+
+Press **Ctrl+Alt+T** and select the region where new texts appear, for example subtitles. A thin light border marks the region while it is translated, and a small window next to it shows the translations, with the last one highlighted. You can drag the window anywhere, even over the region, and it doesn't take the focus from the game or video.
+
+To stop, press **Esc**, press the shortcut again or close the window. The game or video gets **Esc** too, so opening a game menu with it also stops the translation.
 
 ### Keep the original text
 
